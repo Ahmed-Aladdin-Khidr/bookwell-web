@@ -1,146 +1,21 @@
 import {
-  measureLoad,
-  safeOutcome,
-  startUsageAction,
-} from "../../../core/analytics/actions";
-export type QueueSnapshot<T> = {
-  data: T | null;
-  busy: boolean;
-  failure: null | "error" | "stale" | "denied" | "unavailable";
-};
-/** Memory-only foreground polling. No route, identity or resource value reaches telemetry. */
-export class QueuePoller<T> {
-  private state: QueueSnapshot<T> = { data: null, busy: false, failure: null };
-  private controller: AbortController | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private sequence = 0;
-  private failures = 0;
-  private active = false;
-  private stopped = false;
-  private denied = false;
-  private finish: ((outcome: "cancelled") => void) | undefined;
+  ForegroundPoller,
+  type PollingSnapshot,
+} from "../../../core/polling/foreground-poller";
+export type QueueSnapshot<T> = PollingSnapshot<T>;
+export const queuePollingPolicy = {
+  screen: "queue",
+  initialAction: "view_queue",
+  refreshAction: "refresh_queue",
+  intervalMs: 15000,
+} as const;
+export class QueuePoller<T> extends ForegroundPoller<T> {
   constructor(
-    private load: (signal: AbortSignal) => Promise<T>,
-    private emit: (state: QueueSnapshot<T>) => void,
-    private terminal: (data: T) => boolean = () => false,
+    load: (signal: AbortSignal) => Promise<T>,
+    emit: (state: QueueSnapshot<T>) => void,
+    terminal: (data: T) => boolean = () => false,
     initialData: T | null = null,
   ) {
-    this.state = {
-      data: initialData,
-      busy: false,
-      failure: initialData ? "stale" : null,
-    };
-  }
-  private publish(patch: Partial<QueueSnapshot<T>>) {
-    this.state = { ...this.state, ...patch };
-    this.emit(this.state);
-  }
-  private clearTimer() {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer);
-      this.timer = undefined;
-    }
-  }
-  private visible = () => document.visibilityState !== "hidden";
-  private visibility = () => {
-    if (!this.active) return;
-    if (!this.visible()) this.pause();
-    else if (
-      !this.denied &&
-      !(this.state.data && this.terminal(this.state.data))
-    )
-      void this.next(this.state.data ? "refresh_queue" : "view_queue");
-  };
-  start() {
-    if (this.active) return;
-    this.active = true;
-    document.addEventListener("visibilitychange", this.visibility);
-    if (this.visible()) void this.next("view_queue");
-    else this.publish({ busy: false });
-  }
-  refresh() {
-    if (this.active && this.visible() && !this.denied && !this.state.busy) {
-      this.stopped = false;
-      void this.next("refresh_queue");
-    }
-  }
-  private pause() {
-    this.clearTimer();
-    this.sequence++;
-    this.controller?.abort();
-    this.finish?.("cancelled");
-    this.controller = null;
-    this.publish({
-      busy: false,
-      ...(this.state.data ? { failure: "stale" as const } : {}),
-    });
-  }
-  private async next(action: "view_queue" | "refresh_queue") {
-    if (!this.active || !this.visible() || this.state.busy || this.denied)
-      return;
-    this.clearTimer();
-    const sequence = ++this.sequence,
-      controller = new AbortController();
-    this.controller = controller;
-    const finish = startUsageAction("queue", action);
-    this.finish = finish;
-    this.publish({ busy: true });
-    const current = () =>
-      this.active && sequence === this.sequence && !controller.signal.aborted;
-    try {
-      const data = await measureLoad(
-        "queue",
-        () => this.load(controller.signal),
-        controller.signal,
-      );
-      finish(controller.signal.aborted ? "cancelled" : "success");
-      if (!current()) return;
-      this.failures = 0;
-      this.stopped = false;
-      this.publish({ data, failure: null });
-    } catch (error) {
-      finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));
-      if (!current()) return;
-      const status = (error as { response?: { status?: number } })?.response
-        ?.status;
-      if (status === 401 || status === 403) {
-        this.denied = true;
-        this.stopped = true;
-        this.publish({ data: null, failure: "denied" });
-      } else if (status === 404) {
-        this.stopped = true;
-        this.publish({ data: null, failure: "unavailable" });
-      } else {
-        this.failures = Math.min(3, this.failures + 1);
-        this.publish({ failure: this.state.data ? "stale" : "error" });
-      }
-    } finally {
-      if (current()) {
-        this.controller = null;
-        this.finish = undefined;
-        this.publish({ busy: false });
-        if (
-          this.visible() &&
-          !this.stopped &&
-          !(this.state.data && this.terminal(this.state.data))
-        ) {
-          this.timer = setTimeout(
-            () => void this.next("refresh_queue"),
-            Math.min(120000, 15000 * 2 ** this.failures),
-          );
-        }
-      }
-    }
-  }
-  dispose() {
-    if (!this.active) return;
-    this.active = false;
-    this.sequence++;
-    this.clearTimer();
-    document.removeEventListener("visibilitychange", this.visibility);
-    this.controller?.abort();
-    this.finish?.("cancelled");
-    this.controller = null;
-    this.state = { data: null, busy: false, failure: null };
+    super(queuePollingPolicy, load, emit, terminal, initialData);
   }
 }
