@@ -52,3 +52,9 @@ Validation includes consent, retry/idempotency, profile sequencing, late respons
 On the booked clinic's local day, eligible physical appointments offer an explicit “I'm at the clinic” confirmation. The API receives only confirmPresent=true on the patient's owned route and retains the first timestamp. The UI keeps the appointment scheduled and explains that reception must confirm check-in. Video, cancelled, already requested/checked-in and unassigned-practitioner appointments do not offer physical arrival. Removed clinician assignments instead show a handover/contact explanation. Failed requests retain confirmation for retry, and a concurrent cancellation is never labelled arrived.
 
 Arrival uses the shared categorical request_arrival analytics action; entered/contact/appointment details stay out of telemetry. Reception's staff schedule/check-in interface is separate pending work. Backend account activation and final hosted analytics acceptance remain gated.
+
+## Reception schedule and check-in
+
+Staff can open a separate clinic appointments panel without loading its calendar UI until needed. It shows the clinic-local selected day, uses real UTC day boundaries across DST, and supports bounded pagination, refresh and retry. Owners/receptionists may verify physical presence and confirm check-in; practitioners have a read-only assigned schedule, while patient memberships do not load this private interface. Staff contact details remain separate from public/patient projections.
+
+Confirmation requires an unchecked presence control and a successful server result. Changed/completed records are not labelled newly checked in. Authorization loss clears contact rows, changing the day/role hides old rows before new responses arrive, and disposal aborts pending reads/check-in. Categorical confirm_arrival events exclude patient/clinic details and raw provider errors. Real provider/account activation and full deployed analytics gates remain pending.

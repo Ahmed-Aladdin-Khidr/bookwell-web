@@ -1084,3 +1084,28 @@ main.workspace-main {
 .booking-panel .publication-consent {
   font-weight: 400;
 }
+.reception-panel {
+  min-width: 0;
+  padding-block: 1rem;
+}
+.reception-panel h4 {
+  margin-block: 0 1rem;
+  font-size: 1.3rem;
+}
+.reception-panel h5 {
+  font-size: 1.1rem;
+  margin-block: 0;
+}
+.reception-panel .reception-zone {
+  margin-block: 0.25rem 1rem;
+}
+.reception-panel input[type="date"] {
+  max-width: 24rem;
+  min-width: 0;
+}
+.patient-contact {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
