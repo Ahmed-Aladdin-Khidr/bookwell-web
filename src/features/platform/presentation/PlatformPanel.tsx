@@ -161,7 +161,7 @@ export function PlatformPanel({
       <button
         type="button"
         className="secondary"
-        disabled={busy || failure === "denied"}
+        disabled={busy || failure === "denied" || !!review}
         onClick={() => void run((signal) => snapshot(signal))}
       >
         {t.refresh}
@@ -235,6 +235,10 @@ export function PlatformPanel({
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!reason || !confirmed) {
+                  startUsageAction(
+                    "platform_admin",
+                    "moderate_clinic",
+                  )("validation");
                   setValidation(true);
                   return;
                 }
@@ -274,9 +278,10 @@ export function PlatformPanel({
                   {t.reason}
                   <select
                     value={reason}
-                    onChange={(event) =>
-                      setReason(event.target.value as typeof reason)
-                    }
+                    onChange={(event) => {
+                      setReason(event.target.value as typeof reason);
+                      setValidation(false);
+                    }}
                   >
                     <option value="">{t.choose}</option>
                     <option value="quality_review">{t.quality}</option>
@@ -289,19 +294,24 @@ export function PlatformPanel({
                   <input
                     type="checkbox"
                     checked={confirmed}
-                    onChange={(event) => setConfirmed(event.target.checked)}
+                    onChange={(event) => {
+                      setConfirmed(event.target.checked);
+                      setValidation(false);
+                    }}
                   />
                   {t.confirm}
                 </label>
                 {validation && <p role="alert">{t.required}</p>}
-                <button type="submit">{t.save}</button>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => setReview(null)}
-                >
-                  {t.cancel}
-                </button>
+                <div className="platform-review-actions">
+                  <button type="submit">{t.save}</button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => setReview(null)}
+                  >
+                    {t.cancel}
+                  </button>
+                </div>
               </fieldset>
             </form>
           )}

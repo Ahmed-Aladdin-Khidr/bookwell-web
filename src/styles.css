@@ -1175,3 +1175,10 @@ main.workspace-main {
   height: 1.4rem;
   flex-shrink: 0;
 }
+
+.platform-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
