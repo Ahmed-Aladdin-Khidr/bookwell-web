@@ -8,7 +8,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --check src vite.config.ts tsconfig.json",
-    "brand:check": "node tools/check-brand.mjs"
+    "brand:check": "node tools/check-brand.mjs",
+    "hosting:check": "node tools/check-pages.mjs",
+    "verify:pages": "npm run brand:check && npm run format:check && npm test && npm run build && npm run hosting:check"
   },
   "repository": {
     "type": "git",
@@ -39,7 +41,8 @@
     "prettier": "3.10.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "^4.173.1"
   },
   "private": true
 }
