@@ -1,3 +1,4 @@
+import { useUsageScreen } from "../../core/analytics/use-screen";
 import { useEffect, useRef, useState } from "react";
 import type {
   InvitationCreate,
@@ -16,6 +17,7 @@ export function TeamPanel({
   language: Language;
   client: StaffGateway;
 }) {
+  useUsageScreen("staff_team");
   const t = staffCopy[language];
   const [members, setMembers] = useState<StaffPage | null>(null),
     [invitations, setInvitations] = useState<InvitationsPage | null>(null),

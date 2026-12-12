@@ -35,11 +35,15 @@ export const usage = new UsageCollector(
   },
   (batch) => api.submitEvents({ usageBatch: batch }, { keepalive: true }),
 );
-export function installUsageLifecycle() {
+export function installUsageLifecycle(
+  onExit: () => void = () => {},
+  onUnexpectedError: () => void = () => {},
+) {
   const hidden = () => {
     if (document.visibilityState === "hidden") void usage.flush();
   };
   const flush = () => {
+    onExit();
     void usage.flush();
   };
   const preferences = (event: StorageEvent) => {
@@ -48,10 +52,15 @@ export function installUsageLifecycle() {
   document.addEventListener("visibilitychange", hidden);
   window.addEventListener("pagehide", flush);
   window.addEventListener("storage", preferences);
+  const unexpected = () => onUnexpectedError();
+  window.addEventListener("error", unexpected);
+  window.addEventListener("unhandledrejection", unexpected);
   return () => {
     document.removeEventListener("visibilitychange", hidden);
     window.removeEventListener("pagehide", flush);
     window.removeEventListener("storage", preferences);
+    window.removeEventListener("error", unexpected);
+    window.removeEventListener("unhandledrejection", unexpected);
     usage.clear();
   };
 }

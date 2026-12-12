@@ -1,3 +1,4 @@
+import { measureUsage, measureLoad } from "../analytics/actions";
 import { privateConfiguration } from "./configuration";
 import {
   AccountApi,
@@ -23,9 +24,20 @@ export function accountGateway(auth: AuthGateway, uid: string): AccountGateway {
   const clinics = new ClinicsApi(configuration);
   return {
     createClinic: (input, signal) =>
-      clinics.createClinic({ clinicCreate: input }, { signal }),
-    load: (signal) => client.createSession({ signal }),
+      measureUsage(
+        "clinic_setup",
+        "create_clinic",
+        () => clinics.createClinic({ clinicCreate: input }, { signal }),
+        signal,
+      ),
+    load: (signal) =>
+      measureLoad("profile", () => client.createSession({ signal }), signal),
     save: (profile, signal) =>
-      client.updateProfile({ profileUpdate: profile }, { signal }),
+      measureUsage(
+        "profile",
+        "save_profile",
+        () => client.updateProfile({ profileUpdate: profile }, { signal }),
+        signal,
+      ),
   };
 }

@@ -1,3 +1,4 @@
+import { measureUsage } from "../../core/analytics/actions";
 import {
   AccountApi,
   StaffApi,
@@ -18,14 +19,26 @@ export function invitationGateway(
     account = new AccountApi(config),
     staff = new StaffApi(config);
   return {
-    preview: async (token, signal) => {
-      await account.createSession({ signal });
-      return staff.previewInvitation(
-        { invitationAccept: { token } },
-        { signal },
-      );
-    },
+    preview: (token, signal) =>
+      measureUsage(
+        "staff_join",
+        "review_invite",
+        async () => {
+          await account.createSession({ signal });
+          return staff.previewInvitation(
+            { invitationAccept: { token } },
+            { signal },
+          );
+        },
+        signal,
+      ),
     accept: (token, signal) =>
-      staff.acceptInvitation({ invitationAccept: { token } }, { signal }),
+      measureUsage(
+        "staff_join",
+        "accept_invite",
+        () =>
+          staff.acceptInvitation({ invitationAccept: { token } }, { signal }),
+        signal,
+      ),
   };
 }

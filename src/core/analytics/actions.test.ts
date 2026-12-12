@@ -38,3 +38,33 @@ it("a telemetry failure cannot break the product action", () => {
   ).not.toThrow();
   track.mockRestore();
 });
+it("leaving an in-flight action records one abandonment and ignores a late completion", async () => {
+  const { abandonUsageActions } = await import("./actions");
+  const track = vi.spyOn(usage, "track").mockImplementation(() => {});
+  const finish = startUsageAction("profile", "save_profile");
+  abandonUsageActions();
+  finish("success");
+  expect(track.mock.calls.map((call) => call[0])).toEqual([
+    "action_attempt",
+    "flow_abandon",
+  ]);
+  track.mockRestore();
+});
+it("load and mutation measurement preserve returned values and never label a deliberate abort as an app error", async () => {
+  const { measureLoad, measureUsage } = await import("./actions"),
+    track = vi.spyOn(usage, "track").mockImplementation(() => {}),
+    controller = new AbortController();
+  const result = { sensitive: "private-value" };
+  expect(
+    await measureUsage("profile", "save_profile", async () => result),
+  ).toBe(result);
+  controller.abort();
+  expect(
+    await measureLoad("profile", async () => result, controller.signal),
+  ).toBe(result);
+  expect(JSON.stringify(track.mock.calls)).not.toContain("private-value");
+  expect(
+    track.mock.calls.filter((call) => call[0] === "app_error"),
+  ).toHaveLength(0);
+  track.mockRestore();
+});

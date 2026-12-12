@@ -1,3 +1,4 @@
+import { abandonUsageActions } from "../core/analytics/actions";
 import "@testing-library/jest-dom/vitest";
 import { beforeEach, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
@@ -11,6 +12,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  abandonUsageActions();
   usage.clear();
   Reflect.deleteProperty(window, "doNotTrack");
 });
