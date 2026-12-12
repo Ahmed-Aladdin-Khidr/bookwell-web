@@ -1019,3 +1019,68 @@ main.workspace-main {
 .workspace-panel .slot-form {
   max-width: 760px;
 }
+
+.booking-panel,
+.appointments-panel {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.appointment-summary,
+.appointment-card {
+  border: 1px solid var(--line, #cbded8);
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--surface, #fff);
+  overflow-wrap: anywhere;
+}
+.appointment-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.appointment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.appointment-card h3 {
+  margin-block: 0;
+}
+.appointment-summary time,
+.appointment-card time {
+  display: block;
+  font-weight: 650;
+}
+.booking-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: #106b61;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  margin-block-start: 0.5rem;
+}
+.booking-link:hover {
+  background: #09534b;
+}
+.cancel-confirmation {
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--line, #cbded8);
+  margin-block-start: 1rem;
+}
+.booking-panel form {
+  margin-block-start: 1.5rem;
+}
+.booking-panel form > .hint {
+  margin-block: 0 1rem;
+}
+.booking-panel .publication-consent {
+  font-weight: 400;
+}

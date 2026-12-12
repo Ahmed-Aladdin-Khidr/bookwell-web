@@ -11,11 +11,13 @@ export function SlotList({
   language,
   timeZone,
   action,
+  publicAction,
 }: {
   slots: (PublicSlot | ManagedSlot)[];
   language: Language;
   timeZone: string;
   action?: (slot: ManagedSlot) => ReactNode;
+  publicAction?: (slot: PublicSlot) => ReactNode;
 }) {
   const t = availabilityCopy[language];
   return (
@@ -36,6 +38,7 @@ export function SlotList({
           <time dateTime={new Date(slot.endsAt).toISOString()}>
             {formatSlotTime(slot.endsAt, timeZone, language)}
           </time>
+          {!("status" in slot) && publicAction?.(slot)}
           {"status" in slot && (
             <div className="slot-card-bottom">
               <span className={`slot-status slot-${slot.status}`}>

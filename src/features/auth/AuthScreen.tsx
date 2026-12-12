@@ -1,3 +1,7 @@
+import { BookingPanel } from "../appointments/presentation/BookingPanel";
+import { AppointmentsPanel } from "../appointments/presentation/AppointmentsPanel";
+import type { BookingIntent } from "../appointments/intent";
+import { appointmentCopy } from "../appointments/presentation/messages";
 import { useUsageScreen } from "../../core/analytics/use-screen";
 import { UsagePreferences } from "../../core/analytics/UsagePreferences";
 import { appPath } from "../directory/routes";
@@ -10,11 +14,17 @@ import { messages, type Language } from "../../core/i18n/messages";
 export function AuthScreen({
   gateway,
   invitation: initialInvitation = null,
+  booking: initialBooking = null,
 }: {
   gateway: AuthGateway | null;
   invitation?: InvitationIntent;
+  booking?: BookingIntent;
 }) {
   const [invitation, setInvitation] = useState(initialInvitation);
+  const [booking, setBooking] = useState(initialBooking);
+  const [section, setSection] = useState<"workspace" | "appointments">(
+    "workspace",
+  );
   const [profileVersion, setProfileVersion] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(
@@ -29,7 +39,11 @@ export function AuthScreen({
   useUsageScreen(
     identity
       ? identity.verified
-        ? "profile"
+        ? booking && "slotId" in booking
+          ? "booking"
+          : section === "appointments"
+            ? "appointment"
+            : "profile"
         : "verification"
       : mode === "signin"
         ? "signin"
@@ -42,7 +56,10 @@ export function AuthScreen({
   const busyLock = useRef(false);
   const t = messages[language];
   const workspace = identity?.verified === true && !loading;
-  useEffect(() => setSettingsOpen(false), [identity?.uid]);
+  useEffect(() => {
+    setSettingsOpen(false);
+    setSection("workspace");
+  }, [identity?.uid]);
   useEffect(
     () =>
       gateway?.subscribe((user) => {
@@ -138,16 +155,43 @@ export function AuthScreen({
               <a className="browse-link" href={appPath(language, "clinics/")}>
                 {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
               </a>
-              {!(invitation && "token" in invitation) && (
+              {!booking && !(invitation && "token" in invitation) && (
                 <button
                   type="button"
                   className="secondary"
                   aria-expanded={settingsOpen}
                   aria-controls="account-settings"
-                  onClick={() => setSettingsOpen((value) => !value)}
+                  onClick={() => {
+                    setSection("workspace");
+                    setSettingsOpen((value) => !value);
+                  }}
                 >
                   {t.account}
                 </button>
+              )}
+              {!booking && !(invitation && "token" in invitation) && (
+                <>
+                  <button
+                    className="secondary"
+                    type="button"
+                    aria-pressed={section === "appointments"}
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      setSection("appointments");
+                    }}
+                  >
+                    {appointmentCopy[language].title}
+                  </button>
+                  {section === "appointments" && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => setSection("workspace")}
+                    >
+                      {appointmentCopy[language].back}
+                    </button>
+                  )}
+                </>
               )}
             </nav>
           </div>
@@ -169,6 +213,15 @@ export function AuthScreen({
           className={workspace ? "workspace-panel" : "auth-panel"}
           aria-busy={busy || loading}
         >
+          {booking && (!workspace || "invalid" in booking) && (
+            <p role={"invalid" in booking ? "alert" : "status"}>
+              {"invalid" in booking
+                ? appointmentCopy[language].invalid
+                : language === "ar"
+                  ? "سجّل الدخول لمراجعة الموعد وتأكيده."
+                  : "Sign in to review and confirm your appointment."}
+            </p>
+          )}
           {invitation && (
             <p role={"invalid" in invitation ? "alert" : "status"}>
               {"invalid" in invitation
@@ -217,16 +270,43 @@ export function AuthScreen({
                   onDismiss={() => setInvitation(null)}
                 />
               )}
-              {identity.verified && !(invitation && "token" in invitation) && (
-                <ProfilePanel
-                  key={`${identity.uid}:${profileVersion}`}
+              {identity.verified && booking && "slotId" in booking && (
+                <BookingPanel
+                  key={`${identity.uid}:${booking.slotId}`}
                   auth={gateway}
                   uid={identity.uid}
                   language={language}
-                  settingsOpen={settingsOpen}
-                  onSettingsOpenChange={setSettingsOpen}
+                  selection={booking}
+                  onDismiss={() => {
+                    setBooking(null);
+                    setSection("appointments");
+                  }}
                 />
               )}
+              {identity.verified &&
+                !(booking && "slotId" in booking) &&
+                !(invitation && "token" in invitation) &&
+                section === "appointments" && (
+                  <AppointmentsPanel
+                    key={identity.uid}
+                    auth={gateway}
+                    uid={identity.uid}
+                    language={language}
+                  />
+                )}
+              {identity.verified &&
+                !(booking && "slotId" in booking) &&
+                !(invitation && "token" in invitation) &&
+                section === "workspace" && (
+                  <ProfilePanel
+                    key={`${identity.uid}:${profileVersion}`}
+                    auth={gateway}
+                    uid={identity.uid}
+                    language={language}
+                    settingsOpen={settingsOpen}
+                    onSettingsOpenChange={setSettingsOpen}
+                  />
+                )}
               {!identity.verified && (
                 <>
                   <button

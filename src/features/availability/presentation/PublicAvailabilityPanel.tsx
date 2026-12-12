@@ -1,3 +1,4 @@
+import { bookingHref } from "../../appointments/intent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   PublicClinic,
@@ -115,7 +116,19 @@ export function PublicAvailabilityPanel({
         </div>
       )}
       {!busy && !failed && !slots.length && <p>{t.empty}</p>}
-      <SlotList slots={slots} language={language} timeZone={clinic.timezone} />
+      <SlotList
+        slots={slots}
+        language={language}
+        timeZone={clinic.timezone}
+        publicAction={(slot) => (
+          <a
+            className="booking-link"
+            href={bookingHref(language, clinic.slug, slot.id)}
+          >
+            {language === "ar" ? "اختيار هذا الموعد" : "Choose this time"}
+          </a>
+        )}
+      />
       {next && !failed && (
         <button
           type="button"
