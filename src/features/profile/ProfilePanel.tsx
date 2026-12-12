@@ -1,0 +1,166 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { User } from "@aladdin/bookwell-contract/client";
+import type { AuthGateway } from "../../core/auth/gateway";
+import { accountGateway, type AccountGateway } from "../../core/api/account";
+import type { Language } from "../../core/i18n/messages";
+const copy = {
+  en: {
+    title: "Your profile",
+    name: "Full name",
+    phone: "Phone (optional)",
+    email: "Sign-in email",
+    preferred: "Preferred language",
+    save: "Save profile",
+    saved: "Profile saved.",
+    loading: "Loading your profile…",
+    unavailable: "Your profile could not be loaded. Please try again.",
+    retry: "Try again",
+    error: "Your changes could not be saved. Please try again.",
+  },
+  ar: {
+    title: "ملفك الشخصي",
+    name: "الاسم الكامل",
+    phone: "الهاتف (اختياري)",
+    email: "بريد تسجيل الدخول",
+    preferred: "اللغة المفضلة",
+    save: "حفظ الملف",
+    saved: "تم حفظ الملف.",
+    loading: "جارٍ تحميل ملفك…",
+    unavailable: "تعذر تحميل ملفك. حاول مرة أخرى.",
+    retry: "حاول مرة أخرى",
+    error: "تعذر حفظ التغييرات. حاول مرة أخرى.",
+  },
+};
+export function ProfilePanel({
+  auth,
+  uid,
+  language,
+  client: supplied,
+}: {
+  auth: AuthGateway;
+  uid: string;
+  language: Language;
+  client?: AccountGateway;
+}) {
+  const client = useMemo(
+    () => supplied ?? accountGateway(auth, uid),
+    [auth, uid, supplied],
+  );
+  const [profile, setProfile] = useState<User | null>(null),
+    [failed, setFailed] = useState(false),
+    [attempt, setAttempt] = useState(0),
+    [busy, setBusy] = useState(false),
+    [feedback, setFeedback] = useState<"saved" | "error" | null>(null);
+  const saveRequest = useRef<AbortController | null>(null),
+    lock = useRef(false);
+  const t = copy[language];
+  useEffect(() => {
+    const controller = new AbortController();
+    setProfile(null);
+    setFailed(false);
+    setFeedback(null);
+    void client
+      .load(controller.signal)
+      .then((account) => {
+        if (!controller.signal.aborted) setProfile(account.user);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => {
+      controller.abort();
+      saveRequest.current?.abort();
+    };
+  }, [client, attempt]);
+  if (failed)
+    return (
+      <div>
+        <p role="alert">{t.unavailable}</p>
+        <button
+          className="secondary"
+          onClick={() => setAttempt((value) => value + 1)}
+        >
+          {t.retry}
+        </button>
+      </div>
+    );
+  if (!profile) return <p role="status">{t.loading}</p>;
+  return (
+    <form
+      aria-label={t.title}
+      aria-busy={busy}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (lock.current) return;
+        lock.current = true;
+        setBusy(true);
+        setFeedback(null);
+        const values = new FormData(event.currentTarget),
+          controller = new AbortController();
+        saveRequest.current = controller;
+        try {
+          const updated = await client.save(
+            {
+              name: String(values.get("name") || "").trim(),
+              phone: String(values.get("phone") || "").trim(),
+              language: values.get("language") === "ar" ? "ar" : "en",
+            },
+            controller.signal,
+          );
+          if (!controller.signal.aborted) {
+            setProfile(updated);
+            setFeedback("saved");
+          }
+        } catch {
+          if (!controller.signal.aborted) setFeedback("error");
+        } finally {
+          lock.current = false;
+          if (!controller.signal.aborted) setBusy(false);
+        }
+      }}
+    >
+      <h3>{t.title}</h3>
+      <p>
+        {t.email}: <bdi>{profile.email}</bdi>
+      </p>
+      <label htmlFor="profile-name">{t.name}</label>
+      <input
+        id="profile-name"
+        name="name"
+        autoComplete="name"
+        defaultValue={profile.name}
+        required
+        minLength={1}
+        maxLength={100}
+        disabled={busy}
+      />
+      <label htmlFor="profile-phone">{t.phone}</label>
+      <input
+        id="profile-phone"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        dir="ltr"
+        defaultValue={profile.phone}
+        maxLength={30}
+        disabled={busy}
+      />
+      <label htmlFor="profile-language">{t.preferred}</label>
+      <select
+        id="profile-language"
+        name="language"
+        defaultValue={profile.language}
+        disabled={busy}
+      >
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
+      <button disabled={busy} type="submit">
+        {t.save}
+      </button>
+      {feedback && (
+        <p role={feedback === "error" ? "alert" : "status"}>{t[feedback]}</p>
+      )}
+    </form>
+  );
+}

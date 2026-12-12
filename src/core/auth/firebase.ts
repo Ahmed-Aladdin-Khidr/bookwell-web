@@ -77,6 +77,15 @@ export function firebaseGateway(): AuthGateway | null {
       }
       return null;
     },
+    accessToken: async (expectedUid) => {
+      const user = auth.currentUser;
+      if (!user || user.uid !== expectedUid || !user.emailVerified)
+        throw new Error("identity_changed");
+      const token = await user.getIdToken();
+      if (auth.currentUser?.uid !== expectedUid)
+        throw new Error("identity_changed");
+      return token;
+    },
     signOut: async () => {
       await signOut(auth);
     },
