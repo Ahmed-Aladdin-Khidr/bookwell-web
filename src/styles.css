@@ -1221,3 +1221,16 @@ main.workspace-main {
 .queue-updated {
   font-size: 0.95rem;
 }
+
+.queue-patient-contact {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  margin-block: 1rem;
+  text-align: start;
+}
+@media (max-width: 400px) {
+  .queue-panel {
+    padding: 0.85rem;
+  }
+}

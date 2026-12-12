@@ -206,15 +206,12 @@ function StaffQueueSession({
                   <li key={row.appointment.id}>
                     <h5>{row.patient.name}</h5>
                     <p>{appointmentCopy[language][row.appointment.status]}</p>
-                    <p>
-                      <bdi>{row.patient.email}</bdi>
+                    <div className="queue-patient-contact">
+                      <bdi dir="ltr">{row.patient.email}</bdi>
                       {row.patient.phone && (
-                        <>
-                          {" "}
-                          · <bdi>{row.patient.phone}</bdi>
-                        </>
+                        <bdi dir="ltr">{row.patient.phone}</bdi>
                       )}
-                    </p>
+                    </div>
                     {row.appointment.status === "scheduled" &&
                       row.appointment.arrivalRequestedAt != null && (
                         <p>{r.arrival}</p>
