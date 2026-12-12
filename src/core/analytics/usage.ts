@@ -11,6 +11,13 @@ export type UsageEnvironment = {
 /** Memory-only categorical telemetry; never receives an account or route identifier. */
 export class UsageCollector {
   private events: UsageEvent[] = [];
+  private privacyEpoch = 0;
+  get epoch() {
+    return this.privacyEpoch;
+  }
+  get allowed() {
+    return this.environment.allowed();
+  }
   private session = "";
   private inFlight = false;
   private lastEvent = 0;
@@ -87,6 +94,7 @@ export class UsageCollector {
     }
   }
   clear() {
+    this.privacyEpoch++;
     this.events = [];
     this.session = "";
     this.lastEvent = 0;
