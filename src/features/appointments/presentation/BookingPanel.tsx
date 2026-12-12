@@ -250,6 +250,7 @@ export function BookingPanel({
                   onChange={(event) => {
                     setName(event.target.value);
                     setConsent(false);
+                    setFeedback(null);
                   }}
                 />
               </label>
@@ -264,6 +265,7 @@ export function BookingPanel({
                   onChange={(event) => {
                     setPhone(event.target.value);
                     setConsent(false);
+                    setFeedback(null);
                   }}
                 />
               </label>

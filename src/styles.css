@@ -1075,3 +1075,12 @@ main.workspace-main {
   border-block-start: 1px solid var(--line, #cbded8);
   margin-block-start: 1rem;
 }
+.booking-panel form {
+  margin-block-start: 1.5rem;
+}
+.booking-panel form > .hint {
+  margin-block: 0 1rem;
+}
+.booking-panel .publication-consent {
+  font-weight: 400;
+}
