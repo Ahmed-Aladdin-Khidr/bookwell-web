@@ -1,3 +1,4 @@
+import { consumeBooking } from "./features/appointments/intent";
 import { abandonUsageActions, recordUsage } from "./core/analytics/actions";
 import { installUsageLifecycle } from "./core/analytics/browser";
 import { consumeInvitation } from "./features/invitations/intent";
@@ -10,15 +11,16 @@ installUsageLifecycle(abandonUsageActions, () =>
   recordUsage("app_error", "app", { outcome: "unknown" }),
 );
 const invitation = consumeInvitation(location, history);
+const booking = consumeBooking(location, history);
 const route = directoryRoute(location.pathname);
 const AuthEntry = lazy(() => import("./features/auth/AuthEntry"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {route && !invitation ? (
+    {route && !invitation && !booking ? (
       <DirectoryPage language={route.language} slug={route.slug} />
     ) : (
       <Suspense fallback={<p role="status">Bookwell…</p>}>
-        <AuthEntry invitation={invitation} />
+        <AuthEntry invitation={invitation} booking={booking} />
       </Suspense>
     )}
   </StrictMode>,
