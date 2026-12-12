@@ -687,3 +687,74 @@ footer a {
 .directory-filter-panel[open] > summary {
   margin-bottom: 12px;
 }
+
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #b8cec4;
+  border-radius: 12px;
+  background: #fff;
+  color: #214348;
+  resize: vertical;
+  min-height: 100px;
+}
+textarea:focus-visible {
+  outline: 3px solid #388d82;
+  outline-offset: 4px;
+}
+.owner-directory {
+  padding-block: 12px;
+  min-width: 0;
+}
+.owner-directory h4 {
+  font-size: 20px;
+  margin-block: 12px;
+}
+.owner-directory .public-profile-field {
+  min-width: 0;
+}
+.owner-directory input {
+  max-width: 100%;
+}
+.publication-state {
+  font-weight: 650;
+  color: #176b64;
+}
+.publication-preview,
+.publication-confirm {
+  padding: 18px;
+  margin-block: 20px;
+  border: 1px solid #c8ded2;
+  border-radius: 14px;
+  background: #edf5f0;
+  overflow-wrap: anywhere;
+}
+.publication-preview h5,
+.publication-confirm h5 {
+  font-size: 16px;
+  margin-block: 0 12px;
+}
+.publication-preview p {
+  margin-block: 6px;
+}
+.publication-consent {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 48px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+.publication-consent input {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  flex: 0 0 22px;
+  margin-top: 3px;
+  accent-color: #176b64;
+}
+.owner-directory form > button,
+.publication-confirm button {
+  margin-block: 6px;
+}

@@ -134,3 +134,26 @@ it("offers team management only for owner memberships and loads it when opened",
   expect(await screen.findByText("Synthetic team panel")).toBeVisible();
   expect(renderTeam).toHaveBeenCalledWith(1);
 });
+it("defers public profile settings and offers them only to clinic owners", async () => {
+  const renderDirectory = vi.fn(() => <p>Synthetic publication settings</p>);
+  render(
+    <ClinicWorkspace
+      language="en"
+      clinics={[clinic, { ...clinic, clinicId: 2, isOwner: false }]}
+      create={vi.fn()}
+      onCreated={vi.fn()}
+      renderDirectory={renderDirectory}
+    />,
+  );
+  expect(
+    screen.getAllByText("Public clinic profile", { selector: "summary" }),
+  ).toHaveLength(1);
+  expect(renderDirectory).not.toHaveBeenCalled();
+  await userEvent.click(
+    screen.getByText("Public clinic profile", { selector: "summary" }),
+  );
+  expect(
+    await screen.findByText("Synthetic publication settings"),
+  ).toBeVisible();
+  expect(renderDirectory).toHaveBeenCalledWith(clinic);
+});

@@ -1,3 +1,5 @@
+import { directoryOwnerGateway } from "../directory/data/owner-gateway";
+import { OwnerDirectoryPanel } from "../directory/presentation/OwnerDirectoryPanel";
 import { staffGateway } from "../staff/gateway";
 import { TeamPanel } from "../staff/TeamPanel";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -49,6 +51,10 @@ export function ProfilePanel({
     () => supplied ?? accountGateway(auth, uid),
     [auth, uid, supplied],
   );
+  const directory = useMemo(
+    () => directoryOwnerGateway(auth, uid),
+    [auth, uid],
+  );
   const team = useMemo(() => staffGateway(auth, uid), [auth, uid]);
   const [clinics, setClinics] = useState<ClinicMembership[]>([]);
   const [profile, setProfile] = useState<User | null>(null),
@@ -99,6 +105,16 @@ export function ProfilePanel({
         language={language}
         clinics={clinics}
         create={client.createClinic}
+        renderDirectory={(clinic) => (
+          <OwnerDirectoryPanel
+            key={clinic.clinicId}
+            clinicId={clinic.clinicId}
+            clinicName={clinic.name}
+            slug={clinic.slug}
+            language={language}
+            client={directory}
+          />
+        )}
         renderTeam={(clinicId) => (
           <TeamPanel
             key={clinicId}
