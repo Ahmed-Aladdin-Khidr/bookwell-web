@@ -1,12 +1,20 @@
 import { consumeInvitation } from "./features/invitations/intent";
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
-import { AuthScreen } from "./features/auth/AuthScreen";
-import { firebaseGateway } from "./core/auth/firebase";
+import { directoryRoute } from "./features/directory/routes";
+import { DirectoryPage } from "./features/directory/presentation/DirectoryPage";
 import "./styles.css";
 const invitation = consumeInvitation(location, history);
+const route = directoryRoute(location.pathname);
+const AuthEntry = lazy(() => import("./features/auth/AuthEntry"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthScreen gateway={firebaseGateway()} invitation={invitation} />
+    {route && !invitation ? (
+      <DirectoryPage language={route.language} slug={route.slug} />
+    ) : (
+      <Suspense fallback={<p role="status">Bookwell…</p>}>
+        <AuthEntry invitation={invitation} />
+      </Suspense>
+    )}
   </StrictMode>,
 );

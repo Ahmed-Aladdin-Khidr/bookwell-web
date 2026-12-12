@@ -430,3 +430,233 @@ footer a {
   font-size: 22px;
   margin-block: 16px;
 }
+
+.button-link,
+.browse-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.button-link {
+  background: #176b64;
+  color: #fff;
+}
+.button-link:hover {
+  background: #12574f;
+}
+.browse-link {
+  border: 1px solid #b9d7ca;
+  gap: 12px;
+  margin-top: 12px;
+}
+.directory-shell header nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.directory-shell nav .language {
+  padding: 10px;
+  border-radius: 10px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.directory-main {
+  display: block;
+  min-height: calc(100dvh - 180px);
+  padding-block: 38px 56px;
+}
+.directory-intro {
+  max-width: 720px;
+  margin-bottom: 28px;
+}
+.directory-intro h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  margin-block: 10px 16px;
+}
+.directory-intro > p:last-child {
+  color: #526c70;
+  font-size: 18px;
+  max-width: 600px;
+}
+.directory-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid #d6e5dd;
+  border-radius: 20px;
+  background: #fff;
+}
+.directory-filters input {
+  margin: 0;
+}
+.directory-filters .text-button {
+  grid-column: 1/-1;
+  justify-self: start;
+  margin: 0;
+  padding: 2px 0;
+  min-height: 44px;
+}
+.directory-count {
+  font-size: 14px;
+  color: #526c70;
+  margin-block: 28px 14px;
+}
+.directory-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.directory-grid > li {
+  min-width: 0;
+}
+.directory-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #d6e5dd;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.clinic-symbol {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #e6f2ed;
+  color: #176b64;
+  border-radius: 15px;
+  margin-bottom: 22px;
+}
+.clinic-specialty {
+  color: #176b64;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0 0 10px;
+}
+.directory-card h2 {
+  font-size: 23px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.directory-card h2 a {
+  color: #214348;
+  text-decoration: none;
+}
+.directory-card h2 a:hover {
+  text-decoration: underline;
+}
+.clinic-location {
+  margin: 0 0 24px;
+  color: #526c70;
+}
+.clinic-profile-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: auto;
+  font-weight: 650;
+}
+.directory-state {
+  padding: 36px 20px;
+  background: #edf5f0;
+  border-radius: 20px;
+  margin-top: 28px;
+  overflow-wrap: anywhere;
+}
+.directory-state h2 {
+  font-size: 22px;
+  line-height: 1.45;
+}
+.directory-more {
+  display: block;
+  margin: 24px auto 0;
+}
+.directory-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 24px;
+  gap: 10px;
+}
+.clinic-public-profile {
+  max-width: 800px;
+  padding: clamp(22px, 5vw, 48px);
+  background: #fff;
+  border: 1px solid #d6e5dd;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+}
+.clinic-public-profile h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.2;
+  margin-block: 12px 20px;
+}
+.profile-location {
+  color: #526c70;
+  font-size: 20px;
+}
+.profile-description {
+  white-space: pre-wrap;
+  margin-block: 28px;
+}
+.clinic-contact {
+  border-top: 1px solid #d6e5dd;
+  margin-top: 28px;
+  padding-top: 24px;
+}
+.clinic-contact h2 {
+  font-size: 23px;
+}
+@media (max-width: 900px) {
+  .directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .directory-shell header {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-block: 16px;
+  }
+  .directory-shell header nav {
+    gap: 4px;
+  }
+  .directory-main {
+    padding-block: 24px 40px;
+  }
+  .directory-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .directory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory-card {
+    padding: 22px;
+  }
+  .directory-filters .text-button {
+    justify-self: stretch;
+  }
+  .directory-shell .brand {
+    font-size: 20px;
+  }
+  .directory-shell .button-link {
+    padding-inline: 12px;
+  }
+}

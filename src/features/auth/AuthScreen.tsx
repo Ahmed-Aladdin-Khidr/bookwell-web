@@ -1,3 +1,4 @@
+import { appPath } from "../directory/routes";
 import { InvitationPanel } from "../invitations/InvitationPanel";
 import type { InvitationIntent } from "../invitations/intent";
 import { ProfilePanel } from "../profile/ProfilePanel";
@@ -107,6 +108,10 @@ export function AuthScreen({
           <span className="eyebrow">Bookwell</span>
           <h1>{t.intro}</h1>
           <p>{t.lead}</p>
+          <a className="browse-link" href={appPath(language, "clinics/")}>
+            {language === "ar" ? "تصفح العيادات" : "Browse clinics"}{" "}
+            <span aria-hidden="true">{language === "ar" ? "←" : "→"}</span>
+          </a>
           <div className="calm-mark" aria-hidden="true">
             ✓
           </div>
