@@ -1,8 +1,18 @@
+import { InvitationPanel } from "../invitations/InvitationPanel";
+import type { InvitationIntent } from "../invitations/intent";
 import { ProfilePanel } from "../profile/ProfilePanel";
 import { useEffect, useRef, useState } from "react";
 import type { AuthGateway, Identity } from "../../core/auth/gateway";
 import { messages, type Language } from "../../core/i18n/messages";
-export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
+export function AuthScreen({
+  gateway,
+  invitation: initialInvitation = null,
+}: {
+  gateway: AuthGateway | null;
+  invitation?: InvitationIntent;
+}) {
+  const [invitation, setInvitation] = useState(initialInvitation);
+  const [profileVersion, setProfileVersion] = useState(0);
   const [language, setLanguage] = useState<Language>(
     /^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en",
   );
@@ -102,6 +112,18 @@ export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
           </div>
         </section>
         <section className="auth-panel" aria-busy={busy || loading}>
+          {invitation && (
+            <p role={"invalid" in invitation ? "alert" : "status"}>
+              {"invalid" in invitation
+                ? language === "ar"
+                  ? "رابط الدعوة غير صالح. اطلب رابطًا جديدًا من العيادة."
+                  : "This invitation link is invalid. Ask the clinic for a new link."
+                : language === "ar"
+                  ? "سجّل الدخول بالبريد المدعو لمراجعة دعوة العيادة."
+                  : "Sign in with the invited email to review your clinic invitation."}
+            </p>
+          )}
+
           {!gateway ? (
             <>
               <h2 ref={heading} tabIndex={-1}>
@@ -120,9 +142,23 @@ export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
                 {identity.verified ? t.ready : t.verifyTitle}
               </h2>
               <p>{identity.verified ? t.readyBody : t.verifyBody}</p>
-              {identity.verified && (
-                <ProfilePanel
+              {identity.verified && invitation && "token" in invitation && (
+                <InvitationPanel
                   key={identity.uid}
+                  auth={gateway}
+                  uid={identity.uid}
+                  language={language}
+                  token={invitation.token}
+                  onJoined={() => {
+                    setInvitation(null);
+                    setProfileVersion((n) => n + 1);
+                  }}
+                  onDismiss={() => setInvitation(null)}
+                />
+              )}
+              {identity.verified && !(invitation && "token" in invitation) && (
+                <ProfilePanel
+                  key={`${identity.uid}:${profileVersion}`}
                   auth={gateway}
                   uid={identity.uid}
                   language={language}
