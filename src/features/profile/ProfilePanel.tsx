@@ -1,9 +1,15 @@
+import { receptionGateway } from "../reception/data/gateway";
 import { directoryOwnerGateway } from "../directory/data/owner-gateway";
 import { OwnerDirectoryPanel } from "../directory/presentation/OwnerDirectoryPanel";
 import { staffGateway } from "../staff/gateway";
 import { TeamPanel } from "../staff/TeamPanel";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { managedAvailabilityGateway } from "../availability/data/gateway";
+const ReceptionPanel = lazy(() =>
+  import("../reception/presentation/ReceptionPanel").then((module) => ({
+    default: module.ReceptionPanel,
+  })),
+);
 const ManagedAvailabilityPanel = lazy(() =>
   import("../availability/presentation/ManagedAvailabilityPanel").then(
     (module) => ({ default: module.ManagedAvailabilityPanel }),
@@ -70,6 +76,7 @@ export function ProfilePanel({
     [auth, uid],
   );
   const team = useMemo(() => staffGateway(auth, uid), [auth, uid]);
+  const reception = useMemo(() => receptionGateway(auth, uid), [auth, uid]);
   const [clinics, setClinics] = useState<ClinicMembership[]>([]);
   const [profile, setProfile] = useState<User | null>(null),
     [failed, setFailed] = useState(false),
@@ -130,6 +137,16 @@ export function ProfilePanel({
         language={language}
         clinics={clinics}
         create={client.createClinic}
+        renderAppointments={(clinic) => (
+          <Suspense fallback={<p role="status">{t.loading}</p>}>
+            <ReceptionPanel
+              key={`${uid}:${clinic.clinicId}`}
+              clinic={clinic}
+              language={language}
+              client={reception}
+            />
+          </Suspense>
+        )}
         renderAvailability={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
             <ManagedAvailabilityPanel
