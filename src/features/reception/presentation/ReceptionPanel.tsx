@@ -1,3 +1,4 @@
+import { appointmentActionOutcome } from "../../appointments/domain/action-outcome";
 import { useEffect, useRef, useState } from "react";
 import type {
   ClinicMembership,
@@ -211,7 +212,11 @@ export function ReceptionPanel({
             : "updated",
         );
       }
-      finish(controller.signal.aborted ? "cancelled" : "success");
+      finish(
+        controller.signal.aborted
+          ? "cancelled"
+          : appointmentActionOutcome("confirm_arrival", updated.appointment),
+      );
     } catch (error) {
       const outcome = safeOutcome(error);
       if (!controller.signal.aborted) {

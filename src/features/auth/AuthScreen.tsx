@@ -1,3 +1,4 @@
+import { startUsageAction } from "../../core/analytics/actions";
 import { lazy, Suspense } from "react";
 const PlatformPanel = lazy(
   () => import("../platform/presentation/PlatformPanel"),
@@ -42,22 +43,23 @@ export function AuthScreen({
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
     [notice, setNotice] = useState("");
+  const usageScreen = identity
+    ? identity.verified
+      ? booking && "slotId" in booking
+        ? "booking"
+        : platformRequested
+          ? "platform_admin"
+          : section === "appointments"
+            ? "appointment"
+            : "profile"
+      : "verification"
+    : mode === "signin"
+      ? "signin"
+      : mode === "signup"
+        ? "signup"
+        : "recovery";
   useUsageScreen(
-    identity
-      ? identity.verified
-        ? booking && "slotId" in booking
-          ? "booking"
-          : platformRequested
-            ? "platform_admin"
-            : section === "appointments"
-              ? "appointment"
-              : "profile"
-        : "verification"
-      : mode === "signin"
-        ? "signin"
-        : mode === "signup"
-          ? "signup"
-          : "recovery",
+    usageScreen,
     !loading && !(identity?.verified && platformRequested),
   );
   const heading = useRef<HTMLHeadingElement>(null);
@@ -149,7 +151,10 @@ export function AuthScreen({
         </a>
         <button
           className="language"
-          onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+          onClick={() => {
+            startUsageAction(usageScreen, "switch_language")("success");
+            setLanguage(language === "en" ? "ar" : "en");
+          }}
           lang={language === "en" ? "ar" : "en"}
         >
           {t.language}

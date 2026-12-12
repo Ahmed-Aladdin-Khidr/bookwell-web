@@ -65,6 +65,9 @@ export function DirectoryPage({
         >
           <a
             className="language"
+            onClick={() =>
+              startUsageAction("clinic_directory", "switch_language")("success")
+            }
             href={appPath(
               language === "en" ? "ar" : "en",
               `clinics/${slug ? encodeURIComponent(slug) + "/" : ""}`,
