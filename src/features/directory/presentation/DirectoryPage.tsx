@@ -5,7 +5,12 @@ import {
   safeOutcome,
 } from "../../../core/analytics/actions";
 import { UsagePreferences } from "../../../core/analytics/UsagePreferences";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+const PublicAvailabilityPanel = lazy(() =>
+  import("../../availability/presentation/PublicAvailabilityPanel").then(
+    (module) => ({ default: module.PublicAvailabilityPanel }),
+  ),
+);
 import type {
   PublicClinic,
   PublicClinicSummary,
@@ -391,6 +396,7 @@ function ClinicProfile({
     [failed, setFailed] = useState(false),
     [notFound, setNotFound] = useState(!isClinicSlug(slug)),
     [attempt, setAttempt] = useState(0);
+  const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const t = directoryCopy[language];
   useEffect(() => {
     if (!isClinicSlug(slug)) return;
@@ -496,6 +502,25 @@ function ClinicProfile({
           <p className="hint">
             {t.zone}: <bdi>{profile.timezone}</bdi>
           </p>
+          <details
+            className="public-availability"
+            onToggle={(event) => setAvailabilityOpen(event.currentTarget.open)}
+          >
+            <summary>
+              {language === "ar"
+                ? "أوقات المواعيد المتاحة"
+                : "Available appointment times"}
+            </summary>
+            {availabilityOpen && (
+              <Suspense fallback={<p role="status">{t.loading}</p>}>
+                <PublicAvailabilityPanel
+                  key={profile.slug}
+                  clinic={profile}
+                  language={language}
+                />
+              </Suspense>
+            )}
+          </details>
         </article>
       )}
     </>

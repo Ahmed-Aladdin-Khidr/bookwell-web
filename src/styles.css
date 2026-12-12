@@ -366,7 +366,8 @@ footer a {
   display: grid;
   gap: 12px;
 }
-.clinic-list li {
+.clinic-list > li,
+.team-list > li {
   display: grid;
   gap: 8px;
   padding: 16px;
@@ -788,4 +789,150 @@ textarea:focus-visible {
 }
 footer {
   flex-wrap: wrap;
+}
+
+/* Shared clinic availability: calm cards, wrapping labels and mobile touch targets. */
+.availability-panel {
+  min-width: 0;
+  margin-block: 1rem;
+}
+.availability-panel h4 {
+  font-size: 1.15rem;
+  margin-block: 1rem;
+}
+.slot-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid #dce8e2;
+  border-radius: 16px;
+  background: #fff;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.slot-card-top,
+.slot-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.slot-card time {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.slot-kind,
+.slot-status {
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  background: #e9f5ef;
+  color: #214348;
+}
+.slot-booked {
+  background: #edf0f8;
+}
+.slot-cancelled {
+  background: #f0f2f1;
+}
+.slot-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  border: 1px solid #dce8e2;
+  border-radius: 16px;
+  padding: 1rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.slot-form legend {
+  font-weight: 700;
+  padding-inline: 0.35rem;
+}
+.slot-form input,
+.slot-form select {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1rem;
+}
+.slot-form input[type="datetime-local"] {
+  display: block;
+  box-sizing: border-box;
+}
+.slot-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.slot-form-grid > div {
+  min-width: 0;
+}
+.slot-form-grid label {
+  display: block;
+  margin-block-end: 0.5rem;
+}
+.slot-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  line-height: 1.65;
+}
+.slot-form .slot-consent input {
+  flex: 0 0 24px;
+  width: 24px;
+  min-height: 24px;
+  margin-top: 0.2rem;
+}
+.slot-confirm {
+  padding: 1rem;
+  margin: 1rem 0;
+  background: #edf7f3;
+  border: 1px solid #b8d9ca;
+  border-radius: 16px;
+}
+.slot-confirm button {
+  margin-block: 0.35rem;
+  margin-inline-end: 0.5rem;
+}
+.public-availability summary {
+  padding-block: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+/* Grid items must shrink within a narrow, enlarged-text clinic workspace. */
+.clinic-list,
+.slot-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.clinic-list > li,
+.clinic-list > li > details,
+.slot-form {
+  min-width: 0;
+  max-width: 100%;
+}
+.slot-form fieldset {
+  width: 100%;
+  max-width: 100%;
+}
+.slot-form legend {
+  max-width: 100%;
+}
+.availability-panel bdi {
+  overflow-wrap: anywhere;
 }
