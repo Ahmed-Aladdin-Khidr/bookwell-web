@@ -1,3 +1,4 @@
+import { measureUsage, measureLoad } from "../../core/analytics/actions";
 import {
   StaffApi,
   type InvitationCreate,
@@ -38,14 +39,37 @@ export function staffGateway(auth: AuthGateway, uid: string): StaffGateway {
   const api = new StaffApi(privateConfiguration(auth, uid));
   return {
     members: (clinicId, after, signal) =>
-      api.getStaff({ clinicId, after, limit: 25 }, { signal }),
+      measureLoad(
+        "staff_team",
+        () => api.getStaff({ clinicId, after, limit: 25 }, { signal }),
+        signal,
+      ),
     invitations: (clinicId, after, signal) =>
-      api.getInvitations({ clinicId, after, limit: 25 }, { signal }),
+      measureLoad(
+        "staff_team",
+        () => api.getInvitations({ clinicId, after, limit: 25 }, { signal }),
+        signal,
+      ),
     invite: (clinicId, invitationCreate, signal) =>
-      api.createInvitation({ clinicId, invitationCreate }, { signal }),
+      measureUsage(
+        "staff_team",
+        "invite_staff",
+        () => api.createInvitation({ clinicId, invitationCreate }, { signal }),
+        signal,
+      ),
     revoke: (clinicId, invitationId, signal) =>
-      api.revokeInvitation({ clinicId, invitationId }, { signal }),
+      measureUsage(
+        "staff_team",
+        "revoke_invite",
+        () => api.revokeInvitation({ clinicId, invitationId }, { signal }),
+        signal,
+      ),
     remove: (clinicId, accountId, signal) =>
-      api.removeStaff({ clinicId, accountId }, { signal }),
+      measureUsage(
+        "staff_team",
+        "remove_staff",
+        () => api.removeStaff({ clinicId, accountId }, { signal }),
+        signal,
+      ),
   };
 }

@@ -1,3 +1,4 @@
+import { useUsageScreen } from "../../core/analytics/use-screen";
 import { useEffect, useRef, useState } from "react";
 import type {
   ClinicCreate,
@@ -62,6 +63,8 @@ export function ClinicWorkspace({
   ) => Promise<ClinicMembership>;
   onCreated: (clinic: ClinicMembership) => void;
 }) {
+  const [creationOpen, setCreationOpen] = useState(false);
+  useUsageScreen("clinic_setup", creationOpen);
   const [name, setName] = useState(""),
     [timezone, setTimezone] = useState(
       () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
@@ -111,7 +114,7 @@ export function ClinicWorkspace({
       ) : (
         <p>{t.empty}</p>
       )}
-      <details>
+      <details onToggle={(event) => setCreationOpen(event.currentTarget.open)}>
         <summary>{t.add}</summary>
         <form
           aria-label={t.add}

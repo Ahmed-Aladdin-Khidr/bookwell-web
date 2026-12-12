@@ -1,3 +1,4 @@
+import { useUsageScreen } from "../../core/analytics/use-screen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ClinicMembership,
@@ -64,6 +65,7 @@ export function InvitationPanel({
   onDismiss: () => void;
   client?: InvitationGateway;
 }) {
+  useUsageScreen("staff_join");
   const client = useMemo(
     () => supplied ?? invitationGateway(auth, uid),
     [supplied, auth, uid],

@@ -5,6 +5,10 @@ import { recordUsage } from "./actions";
 export function useUsageScreen(screen: UsageEvent["screen"], enabled = true) {
   const previous = useRef<UsageEvent["screen"] | null>(null);
   useEffect(() => {
+    if (!enabled) {
+      previous.current = null;
+      return;
+    }
     if (enabled && previous.current !== screen) {
       previous.current = screen;
       recordUsage("screen_view", screen);

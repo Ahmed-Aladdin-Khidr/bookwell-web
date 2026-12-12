@@ -1,5 +1,10 @@
 import { it, expect, vi, beforeEach, afterEach } from "vitest";
-import { analyticsAllowed, analyticsOptOutKey, usage } from "./browser";
+import {
+  analyticsAllowed,
+  installUsageLifecycle,
+  analyticsOptOutKey,
+  usage,
+} from "./browser";
 beforeEach(() => {
   Reflect.deleteProperty(window, "doNotTrack");
   localStorage.clear();
@@ -60,4 +65,17 @@ it("delivers telemetry only to the fixed public collector without cookies or aut
     platform: "web",
   });
   expect(localStorage.length).toBe(0);
+});
+
+it("page exit finalizes active actions and global error callbacks never receive raw browser events", () => {
+  const exit = vi.fn(),
+    unexpected = vi.fn(),
+    cleanup = installUsageLifecycle(exit, unexpected);
+  window.dispatchEvent(new Event("pagehide"));
+  window.dispatchEvent(new Event("error"));
+  expect(exit).toHaveBeenCalledTimes(1);
+  expect(unexpected.mock.calls).toEqual([[]]);
+  cleanup();
+  window.dispatchEvent(new Event("error"));
+  expect(unexpected).toHaveBeenCalledTimes(1);
 });

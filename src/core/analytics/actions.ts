@@ -33,9 +33,15 @@ export function safeOutcome(error: unknown): UsageEvent["outcome"] {
     return "permission";
   if (value?.response?.status === 409) return "conflict";
   if (value?.response?.status === 400) return "validation";
-  if (value?.response?.status === 503) return "unavailable";
+  if (value?.response?.status === 503 || value?.response?.status === 429)
+    return "unavailable";
   return "unknown";
 }
+const activeActions = new Set<() => void>();
+export function abandonUsageActions() {
+  for (const abandon of [...activeActions]) abandon();
+}
+
 export function startUsageAction(
   screen: UsageEvent["screen"],
   action: NonNullable<UsageEvent["action"]>,
@@ -43,13 +49,61 @@ export function startUsageAction(
   const started = performance.now();
   let finished = false;
   recordUsage("action_attempt", screen, { action });
-  return (outcome: UsageEvent["outcome"]) => {
+  const finish = (
+    outcome: UsageEvent["outcome"],
+    event?: UsageEvent["event"],
+  ) => {
     if (finished) return;
     finished = true;
+    activeActions.delete(abandon);
     recordUsage(
-      outcome === "success" ? "action_success" : "action_failure",
+      event ?? (outcome === "success" ? "action_success" : "action_failure"),
       screen,
       { action, outcome, duration: performance.now() - started },
     );
   };
+  const abandon = () => finish("cancelled", "flow_abandon");
+  activeActions.add(abandon);
+  return (outcome: UsageEvent["outcome"]) => finish(outcome);
+}
+
+export async function measureUsage<T>(
+  screen: UsageEvent["screen"],
+  action: NonNullable<UsageEvent["action"]>,
+  operation: () => Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  const finish = startUsageAction(screen, action);
+  try {
+    const result = await operation();
+    finish(signal?.aborted ? "cancelled" : "success");
+    return result;
+  } catch (error) {
+    finish(signal?.aborted ? "cancelled" : safeOutcome(error));
+    throw error;
+  }
+}
+export async function measureLoad<T>(
+  screen: UsageEvent["screen"],
+  operation: () => Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  const started = performance.now();
+  try {
+    const result = await operation();
+    if (!signal?.aborted)
+      recordUsage("load_complete", screen, {
+        outcome: "success",
+        duration: performance.now() - started,
+      });
+    return result;
+  } catch (error) {
+    const outcome = safeOutcome(error);
+    if (!signal?.aborted && outcome !== "cancelled")
+      recordUsage("app_error", screen, {
+        outcome,
+        duration: performance.now() - started,
+      });
+    throw error;
+  }
 }
