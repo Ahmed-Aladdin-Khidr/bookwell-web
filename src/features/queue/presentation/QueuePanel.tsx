@@ -127,6 +127,7 @@ export function PatientQueuePanel({
   language,
   client: supplied,
   onSnapshot,
+  onAccessDenied,
 }: {
   auth: AuthGateway;
   uid: string;
@@ -135,6 +136,7 @@ export function PatientQueuePanel({
   language: Language;
   client?: QueueGateway<MyAppointmentQueue>;
   onSnapshot?: (record: MyAppointmentQueue) => void;
+  onAccessDenied?: () => void;
 }) {
   const client = useMemo(
       () => supplied ?? patientQueueGateway(auth, uid, appointmentId),
@@ -148,6 +150,11 @@ export function PatientQueuePanel({
     t = queueCopy[language],
     callback = useRef(onSnapshot);
   callback.current = onSnapshot;
+  const accessCallback = useRef(onAccessDenied);
+  accessCallback.current = onAccessDenied;
+  useEffect(() => {
+    if (state.failure === "denied") accessCallback.current?.();
+  }, [state.failure]);
   useUsageScreen("queue");
   useEffect(() => {
     if (state.data) callback.current?.(state.data);

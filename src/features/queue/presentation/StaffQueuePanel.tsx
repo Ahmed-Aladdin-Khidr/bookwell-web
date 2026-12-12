@@ -27,6 +27,7 @@ export function StaffQueuePanel(props: {
   clinic: ClinicMembership;
   language: Language;
   client?: StaffQueueGateway;
+  onAccessDenied?: () => void;
 }) {
   const scope = JSON.stringify([
     props.uid,
@@ -43,6 +44,7 @@ function StaffQueueSession({
   clinic,
   language,
   client: supplied,
+  onAccessDenied,
 }: Parameters<typeof StaffQueuePanel>[0]) {
   const client = useMemo(
     () => supplied ?? staffQueueGateway(auth, uid, clinic.clinicId),
@@ -82,6 +84,11 @@ function StaffQueueSession({
     q = queueCopy[language],
     r = receptionCopy[language];
   const inaccessible = denied || !permitted || state.failure === "denied";
+  const accessCallback = useRef(onAccessDenied);
+  accessCallback.current = onAccessDenied;
+  useEffect(() => {
+    if (inaccessible) accessCallback.current?.();
+  }, [inaccessible]);
   const data = inaccessible ? null : state.data;
   useUsageScreen("queue", permitted);
   useEffect(() => {
