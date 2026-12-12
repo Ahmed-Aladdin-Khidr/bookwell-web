@@ -302,7 +302,10 @@ export function ReceptionPanel({
               <p>{status[appointment.kind]}</p>
               <div className="patient-contact">
                 <span>{t.contact}</span>
-                <bdi>{item.patient.email}</bdi>
+                <bdi>
+                  {item.patient.email.split("@")[0]}@<wbr />
+                  {item.patient.email.split("@")[1]}
+                </bdi>
                 {item.patient.phone && <bdi>{item.patient.phone}</bdi>}
               </div>
               {appointment.arrivalRequestedAt != null &&
