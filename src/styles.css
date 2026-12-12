@@ -375,3 +375,47 @@ footer a {
   overflow-wrap: anywhere;
   background: #f6faf8;
 }
+
+.team-panel {
+  padding-block: 12px;
+  min-width: 0;
+}
+.team-panel h4 {
+  font-size: 20px;
+  margin-block: 12px;
+}
+.team-panel h5 {
+  font-size: 16px;
+  margin-block: 24px 12px;
+}
+.team-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.team-list li {
+  background: #fff;
+}
+.private-link,
+.team-confirm {
+  margin-block: 20px;
+  padding: 16px;
+  border: 1px solid #b9d7ca;
+  border-radius: 12px;
+  background: #edf6f1;
+}
+.team-confirm button {
+  margin-block: 6px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
