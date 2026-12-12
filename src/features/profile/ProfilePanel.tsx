@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { User } from "@aladdin/bookwell-contract/client";
+import { ClinicWorkspace } from "../clinics/ClinicWorkspace";
+import type { ClinicMembership, User } from "@aladdin/bookwell-contract/client";
 import type { AuthGateway } from "../../core/auth/gateway";
 import { accountGateway, type AccountGateway } from "../../core/api/account";
 import type { Language } from "../../core/i18n/messages";
@@ -46,6 +47,7 @@ export function ProfilePanel({
     () => supplied ?? accountGateway(auth, uid),
     [auth, uid, supplied],
   );
+  const [clinics, setClinics] = useState<ClinicMembership[]>([]);
   const [profile, setProfile] = useState<User | null>(null),
     [failed, setFailed] = useState(false),
     [attempt, setAttempt] = useState(0),
@@ -62,7 +64,10 @@ export function ProfilePanel({
     void client
       .load(controller.signal)
       .then((account) => {
-        if (!controller.signal.aborted) setProfile(account.user);
+        if (!controller.signal.aborted) {
+          setProfile(account.user);
+          setClinics(account.clinics);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
@@ -86,81 +91,95 @@ export function ProfilePanel({
     );
   if (!profile) return <p role="status">{t.loading}</p>;
   return (
-    <form
-      aria-label={t.title}
-      aria-busy={busy}
-      onSubmit={async (event) => {
-        event.preventDefault();
-        if (lock.current) return;
-        lock.current = true;
-        setBusy(true);
-        setFeedback(null);
-        const values = new FormData(event.currentTarget),
-          controller = new AbortController();
-        saveRequest.current = controller;
-        try {
-          const updated = await client.save(
-            {
-              name: String(values.get("name") || "").trim(),
-              phone: String(values.get("phone") || "").trim(),
-              language: values.get("language") === "ar" ? "ar" : "en",
-            },
-            controller.signal,
-          );
-          if (!controller.signal.aborted) {
-            setProfile(updated);
-            setFeedback("saved");
-          }
-        } catch {
-          if (!controller.signal.aborted) setFeedback("error");
-        } finally {
-          lock.current = false;
-          if (!controller.signal.aborted) setBusy(false);
+    <>
+      <ClinicWorkspace
+        language={language}
+        clinics={clinics}
+        create={client.createClinic}
+        onCreated={(clinic) =>
+          setClinics((current) =>
+            current.some((item) => item.clinicId === clinic.clinicId)
+              ? current
+              : [...current, clinic],
+          )
         }
-      }}
-    >
-      <h3>{t.title}</h3>
-      <p>
-        {t.email}: <bdi>{profile.email}</bdi>
-      </p>
-      <label htmlFor="profile-name">{t.name}</label>
-      <input
-        id="profile-name"
-        name="name"
-        autoComplete="name"
-        defaultValue={profile.name}
-        required
-        minLength={1}
-        maxLength={100}
-        disabled={busy}
       />
-      <label htmlFor="profile-phone">{t.phone}</label>
-      <input
-        id="profile-phone"
-        name="phone"
-        type="tel"
-        autoComplete="tel"
-        dir="ltr"
-        defaultValue={profile.phone}
-        maxLength={30}
-        disabled={busy}
-      />
-      <label htmlFor="profile-language">{t.preferred}</label>
-      <select
-        id="profile-language"
-        name="language"
-        defaultValue={profile.language}
-        disabled={busy}
+      <form
+        aria-label={t.title}
+        aria-busy={busy}
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (lock.current) return;
+          lock.current = true;
+          setBusy(true);
+          setFeedback(null);
+          const values = new FormData(event.currentTarget),
+            controller = new AbortController();
+          saveRequest.current = controller;
+          try {
+            const updated = await client.save(
+              {
+                name: String(values.get("name") || "").trim(),
+                phone: String(values.get("phone") || "").trim(),
+                language: values.get("language") === "ar" ? "ar" : "en",
+              },
+              controller.signal,
+            );
+            if (!controller.signal.aborted) {
+              setProfile(updated);
+              setFeedback("saved");
+            }
+          } catch {
+            if (!controller.signal.aborted) setFeedback("error");
+          } finally {
+            lock.current = false;
+            if (!controller.signal.aborted) setBusy(false);
+          }
+        }}
       >
-        <option value="en">English</option>
-        <option value="ar">العربية</option>
-      </select>
-      <button disabled={busy} type="submit">
-        {t.save}
-      </button>
-      {feedback && (
-        <p role={feedback === "error" ? "alert" : "status"}>{t[feedback]}</p>
-      )}
-    </form>
+        <h3>{t.title}</h3>
+        <p>
+          {t.email}: <bdi>{profile.email}</bdi>
+        </p>
+        <label htmlFor="profile-name">{t.name}</label>
+        <input
+          id="profile-name"
+          name="name"
+          autoComplete="name"
+          defaultValue={profile.name}
+          required
+          minLength={1}
+          maxLength={100}
+          disabled={busy}
+        />
+        <label htmlFor="profile-phone">{t.phone}</label>
+        <input
+          id="profile-phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          dir="ltr"
+          defaultValue={profile.phone}
+          maxLength={30}
+          disabled={busy}
+        />
+        <label htmlFor="profile-language">{t.preferred}</label>
+        <select
+          id="profile-language"
+          name="language"
+          defaultValue={profile.language}
+          disabled={busy}
+        >
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button disabled={busy} type="submit">
+          {t.save}
+        </button>
+        {feedback && (
+          <p role={feedback === "error" ? "alert" : "status"}>{t[feedback]}</p>
+        )}
+      </form>
+    </>
   );
 }

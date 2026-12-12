@@ -12,6 +12,7 @@ const user = {
   language: "en" as const,
 };
 const client = (): AccountGateway => ({
+  createClinic: vi.fn(),
   load: vi.fn(async () => ({ user, clinics: [] })),
   save: vi.fn(async (profile) => ({ ...user, ...profile })),
 });
