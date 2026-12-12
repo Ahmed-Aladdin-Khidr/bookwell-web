@@ -1,3 +1,5 @@
+import { useUsageScreen } from "../../core/analytics/use-screen";
+import { UsagePreferences } from "../../core/analytics/UsagePreferences";
 import { appPath } from "../directory/routes";
 import { InvitationPanel } from "../invitations/InvitationPanel";
 import type { InvitationIntent } from "../invitations/intent";
@@ -23,6 +25,18 @@ export function AuthScreen({
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
     [notice, setNotice] = useState("");
+  useUsageScreen(
+    identity
+      ? identity.verified
+        ? "profile"
+        : "verification"
+      : mode === "signin"
+        ? "signin"
+        : mode === "signup"
+          ? "signup"
+          : "recovery",
+    !loading,
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const busyLock = useRef(false);
   const t = messages[language];
@@ -345,6 +359,7 @@ export function AuthScreen({
         >
           {t.privacy}
         </a>
+        <UsagePreferences language={language} />
       </footer>
     </div>
   );

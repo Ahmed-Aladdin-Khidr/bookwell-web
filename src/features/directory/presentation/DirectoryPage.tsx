@@ -1,3 +1,10 @@
+import { useUsageScreen } from "../../../core/analytics/use-screen";
+import {
+  recordUsage,
+  startUsageAction,
+  safeOutcome,
+} from "../../../core/analytics/actions";
+import { UsagePreferences } from "../../../core/analytics/UsagePreferences";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   PublicClinic,
@@ -32,6 +39,7 @@ export function DirectoryPage({
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.title = `${t.title} · Bookwell`;
   }, [language, t]);
+  useUsageScreen("clinic_directory");
   return (
     <div className="app-shell directory-shell">
       <a className="skip-link" href="#main">
@@ -84,6 +92,7 @@ export function DirectoryPage({
         >
           {t.privacy}
         </a>
+        <UsagePreferences language={language} />
       </footer>
     </div>
   );
@@ -97,7 +106,8 @@ function ClinicList({
 }) {
   const t = directoryCopy[language],
     request = useRef<AbortController | null>(null),
-    locked = useRef(false);
+    locked = useRef(false),
+    pendingAction = useRef<ReturnType<typeof startUsageAction> | null>(null);
   const [filters, setFilters] = useState<DirectoryFilters>({
       specialty: "",
       location: "",
@@ -109,6 +119,9 @@ function ClinicList({
     [error, setError] = useState(false),
     [failedMore, setFailedMore] = useState(false);
   useEffect(() => {
+    const started = performance.now(),
+      finish = pendingAction.current;
+    pendingAction.current = null;
     const controller = new AbortController();
     request.current = controller;
     locked.current = true;
@@ -121,12 +134,23 @@ function ClinicList({
       .list(filters, undefined, controller.signal)
       .then((page) => {
         if (!controller.signal.aborted) {
+          recordUsage("load_complete", "clinic_directory", {
+            outcome: "success",
+            duration: performance.now() - started,
+          });
+          finish?.("success");
           setClinics(page.clinics);
           setNext(page.nextAfter);
         }
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
+      .catch((error) => {
+        finish?.(controller.signal.aborted ? "cancelled" : safeOutcome(error));
+        if (!controller.signal.aborted) {
+          recordUsage("app_error", "clinic_directory", {
+            outcome: safeOutcome(error),
+          });
+          setError(true);
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -136,11 +160,13 @@ function ClinicList({
       });
     return () => {
       controller.abort();
+      finish?.("cancelled");
       request.current?.abort();
     };
   }, [client, filters, attempt]);
   async function more() {
     if (locked.current || next == null) return;
+    const finish = startUsageAction("clinic_directory", "load_more_clinics");
     locked.current = true;
     setBusy(true);
     setError(false);
@@ -150,6 +176,7 @@ function ClinicList({
     try {
       const page = await client.list(filters, next, controller.signal);
       if (!controller.signal.aborted) {
+        finish("success");
         setClinics((current) => [
           ...current,
           ...page.clinics.filter(
@@ -158,7 +185,8 @@ function ClinicList({
         ]);
         setNext(page.nextAfter);
       }
-    } catch {
+    } catch (error) {
+      finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));
       if (!controller.signal.aborted) {
         setError(true);
         setFailedMore(true);
@@ -185,10 +213,20 @@ function ClinicList({
         <form
           className="directory-filters"
           id="directory-filter-form"
-          onReset={() => setFilters({ specialty: "", location: "" })}
+          onReset={() => {
+            pendingAction.current = startUsageAction(
+              "clinic_directory",
+              "filter_clinics",
+            );
+            setFilters({ specialty: "", location: "" });
+          }}
           aria-label={t.filter}
           onSubmit={(event) => {
             event.preventDefault();
+            pendingAction.current = startUsageAction(
+              "clinic_directory",
+              "filter_clinics",
+            );
             const data = new FormData(event.currentTarget);
             setFilters({
               specialty: String(data.get("specialty") || "").trim(),
@@ -356,6 +394,7 @@ function ClinicProfile({
   const t = directoryCopy[language];
   useEffect(() => {
     if (!isClinicSlug(slug)) return;
+    const started = performance.now();
     const controller = new AbortController();
     setProfile(null);
     setFailed(false);
@@ -364,12 +403,21 @@ function ClinicProfile({
       .profile(slug, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
+          recordUsage("load_complete", "clinic_directory", {
+            action: "view_clinic",
+            outcome: "success",
+            duration: performance.now() - started,
+          });
           setProfile(result);
           document.title = `${translated(language, result.profile.name, result.profile.nameAr)} · Bookwell`;
         }
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
+          recordUsage("app_error", "clinic_directory", {
+            action: "view_clinic",
+            outcome: safeOutcome(error),
+          });
           if (
             (error as { response?: { status: number } })?.response?.status ===
             404

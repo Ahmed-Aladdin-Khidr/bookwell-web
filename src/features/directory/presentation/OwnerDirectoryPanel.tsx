@@ -1,3 +1,5 @@
+import { useUsageScreen } from "../../../core/analytics/use-screen";
+import { startUsageAction, safeOutcome } from "../../../core/analytics/actions";
 import { useEffect, useRef, useState } from "react";
 import type {
   DirectoryProfile,
@@ -39,6 +41,7 @@ export function OwnerDirectoryPanel({
   language: Language;
   client: DirectoryOwnerGateway;
 }) {
+  useUsageScreen("clinic_publication");
   const t = ownerCopy[language];
   const [draft, setDraft] = useState(emptyPublicProfile),
     [published, setPublished] = useState(false),
@@ -83,8 +86,22 @@ export function OwnerDirectoryPanel({
   }, [client, clinicId, attempt]);
   async function save(kind: "publish" | "private" | "withdraw") {
     if (lock.current) return;
-    if (kind !== "withdraw" && !form.current?.reportValidity()) return;
-    if (kind === "publish" && !consent) return;
+    const finish = startUsageAction(
+      "clinic_publication",
+      kind === "publish"
+        ? "publish_clinic"
+        : kind === "private"
+          ? "save_private_profile"
+          : "withdraw_clinic",
+    );
+    if (kind !== "withdraw" && !form.current?.reportValidity()) {
+      finish("validation");
+      return;
+    }
+    if (kind === "publish" && !consent) {
+      finish("validation");
+      return;
+    }
     const profile = Object.fromEntries(
       Object.entries(draft).map(([k, v]) => [
         k,
@@ -98,6 +115,7 @@ export function OwnerDirectoryPanel({
           ? { published: true, profile, confirmPublic: true }
           : { published: false, profile };
     if (!validateUpdate(input)) {
+      finish("validation");
       setFeedback("invalid");
       return;
     }
@@ -109,6 +127,7 @@ export function OwnerDirectoryPanel({
     try {
       const result = await client.save(clinicId, input, controller.signal);
       if (!controller.signal.aborted) {
+        finish("success");
         setPublished(result.published);
         if (input.profile) setDraft(result.profile ?? input.profile);
         setConsent(false);
@@ -121,7 +140,8 @@ export function OwnerDirectoryPanel({
               : "savedPrivate",
         );
       }
-    } catch {
+    } catch (error) {
+      finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));
       if (!controller.signal.aborted) setFeedback("error");
     } finally {
       lock.current = false;

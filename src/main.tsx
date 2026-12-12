@@ -1,9 +1,11 @@
+import { installUsageLifecycle } from "./core/analytics/browser";
 import { consumeInvitation } from "./features/invitations/intent";
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { directoryRoute } from "./features/directory/routes";
 import { DirectoryPage } from "./features/directory/presentation/DirectoryPage";
 import "./styles.css";
+installUsageLifecycle();
 const invitation = consumeInvitation(location, history);
 const route = directoryRoute(location.pathname);
 const AuthEntry = lazy(() => import("./features/auth/AuthEntry"));
