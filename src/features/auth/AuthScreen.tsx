@@ -75,9 +75,12 @@ export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
           href="https://booking.aladdinpop.com/"
           aria-label="Bookwell"
         >
-          <span aria-hidden="true">
-            B<span className="brand-check">✓</span>
-          </span>
+          <img
+            src={`${import.meta.env.BASE_URL}brand/bookwell.svg`}
+            width="38"
+            height="38"
+            alt=""
+          />
           Bookwell
         </a>
         <button
