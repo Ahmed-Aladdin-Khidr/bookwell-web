@@ -1,3 +1,5 @@
+import { staffGateway } from "../staff/gateway";
+import { TeamPanel } from "../staff/TeamPanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClinicWorkspace } from "../clinics/ClinicWorkspace";
 import type { ClinicMembership, User } from "@aladdin/bookwell-contract/client";
@@ -47,6 +49,7 @@ export function ProfilePanel({
     () => supplied ?? accountGateway(auth, uid),
     [auth, uid, supplied],
   );
+  const team = useMemo(() => staffGateway(auth, uid), [auth, uid]);
   const [clinics, setClinics] = useState<ClinicMembership[]>([]);
   const [profile, setProfile] = useState<User | null>(null),
     [failed, setFailed] = useState(false),
@@ -96,6 +99,14 @@ export function ProfilePanel({
         language={language}
         clinics={clinics}
         create={client.createClinic}
+        renderTeam={(clinicId) => (
+          <TeamPanel
+            key={clinicId}
+            clinicId={clinicId}
+            language={language}
+            client={team}
+          />
+        )}
         onCreated={(clinic) =>
           setClinics((current) =>
             current.some((item) => item.clinicId === clinic.clinicId)

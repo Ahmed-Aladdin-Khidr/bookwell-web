@@ -3,6 +3,7 @@ import type {
   ClinicCreate,
   ClinicMembership,
 } from "@aladdin/bookwell-contract/client";
+import type { ReactNode } from "react";
 import type { Language } from "../../core/i18n/messages";
 const copy = {
   en: {
@@ -18,6 +19,7 @@ const copy = {
     error: "Your clinic could not be created. Please try again.",
     busy: "Creating…",
     owner: "Owner",
+    team: "Manage team",
     practitioner: "Practitioner",
     receptionist: "Receptionist",
     patient: "Patient",
@@ -34,6 +36,7 @@ const copy = {
     error: "تعذر إنشاء العيادة. حاول مرة أخرى.",
     busy: "جارٍ الإنشاء…",
     owner: "المالك",
+    team: "إدارة الفريق",
     practitioner: "ممارس صحي",
     receptionist: "موظف الاستقبال",
     patient: "مريض",
@@ -44,7 +47,9 @@ export function ClinicWorkspace({
   clinics,
   create,
   onCreated,
+  renderTeam,
 }: {
+  renderTeam?: (clinicId: number) => ReactNode;
   language: Language;
   clinics: ClinicMembership[];
   create: (
@@ -82,6 +87,12 @@ export function ClinicWorkspace({
                       : t.patient}
               </span>
               <bdi>{clinic.timezone}</bdi>
+              {clinic.isOwner && renderTeam && (
+                <details>
+                  <summary>{t.team}</summary>
+                  <LazyTeam clinicId={clinic.clinicId} render={renderTeam} />
+                </details>
+              )}
             </li>
           ))}
         </ul>
@@ -175,4 +186,24 @@ export function ClinicWorkspace({
       </details>
     </section>
   );
+}
+
+function LazyTeam({
+  clinicId,
+  render,
+}: {
+  clinicId: number;
+  render: (id: number) => ReactNode;
+}) {
+  const [opened, setOpened] = useState(false);
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const parent = element.current?.closest("details");
+    if (!parent) return;
+    const update = () => setOpened(parent.open);
+    update();
+    parent.addEventListener("toggle", update);
+    return () => parent.removeEventListener("toggle", update);
+  }, []);
+  return <div ref={element}>{opened ? render(clinicId) : null}</div>;
 }

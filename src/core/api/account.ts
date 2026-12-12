@@ -1,6 +1,6 @@
+import { privateConfiguration } from "./configuration";
 import {
   AccountApi,
-  Configuration,
   ClinicsApi,
   type ClinicCreate,
   type ClinicMembership,
@@ -17,32 +17,8 @@ export type AccountGateway = {
   load: (signal: AbortSignal) => Promise<Account>;
   save: (profile: ProfileUpdate, signal: AbortSignal) => Promise<User>;
 };
-const basePath = "https://api.booking.aladdinpop.com/v1";
 export function accountGateway(auth: AuthGateway, uid: string): AccountGateway {
-  const configuration = new Configuration({
-    basePath,
-    accessToken: () => auth.accessToken(uid),
-    fetchApi: async (input, init) => {
-      const url = new URL(String(input));
-      if (
-        url.origin !== "https://api.booking.aladdinpop.com" ||
-        !url.pathname.startsWith("/v1/") ||
-        url.username ||
-        url.password
-      )
-        throw new Error("invalid_api_destination");
-      return fetch(input, {
-        ...init,
-        credentials: "omit",
-        redirect: "error",
-        cache: "no-store",
-        signal: AbortSignal.any([
-          ...(init?.signal ? [init.signal] : []),
-          AbortSignal.timeout(15000),
-        ]),
-      });
-    },
-  });
+  const configuration = privateConfiguration(auth, uid);
   const client = new AccountApi(configuration);
   const clinics = new ClinicsApi(configuration);
   return {

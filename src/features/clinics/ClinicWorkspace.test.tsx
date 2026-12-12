@@ -110,3 +110,27 @@ it("shows persisted memberships and Arabic generic-clinic labels without invente
     screen.getByText("إنشاء عيادة", { selector: "summary" }),
   ).toBeVisible();
 });
+it("offers team management only for owner memberships and loads it when opened", async () => {
+  const renderTeam = vi.fn(() => <p>Synthetic team panel</p>);
+  render(
+    <ClinicWorkspace
+      language="en"
+      clinics={[
+        clinic,
+        { ...clinic, clinicId: 2, name: "Other clinic", isOwner: false },
+      ]}
+      create={vi.fn()}
+      onCreated={vi.fn()}
+      renderTeam={renderTeam}
+    />,
+  );
+  expect(
+    screen.getAllByText("Manage team", { selector: "summary" }),
+  ).toHaveLength(1);
+  expect(renderTeam).not.toHaveBeenCalled();
+  await userEvent.click(
+    screen.getByText("Manage team", { selector: "summary" }),
+  );
+  expect(await screen.findByText("Synthetic team panel")).toBeVisible();
+  expect(renderTeam).toHaveBeenCalledWith(1);
+});
