@@ -1,0 +1,42 @@
+{
+  "name": "bookwell-web",
+  "version": "0.1.0",
+  "description": "Independent bilingual React client for Bookwell clinic coordination.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check src vite.config.ts tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ahmed-Aladdin-Khidr/bookwell-web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Ahmed-Aladdin-Khidr/bookwell-web/issues"
+  },
+  "homepage": "https://github.com/Ahmed-Aladdin-Khidr/bookwell-web#readme",
+  "dependencies": {
+    "firebase": "13.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.2.0",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "private": true
+}

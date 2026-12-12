@@ -1,0 +1,298 @@
+import { useEffect, useRef, useState } from "react";
+import type { AuthGateway, Identity } from "../../core/auth/gateway";
+import { messages, type Language } from "../../core/i18n/messages";
+export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
+  const [language, setLanguage] = useState<Language>(
+    /^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en",
+  );
+  const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signin");
+  const [identity, setIdentity] = useState<Identity | null>(null),
+    [loading, setLoading] = useState(!!gateway),
+    [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const busyLock = useRef(false);
+  const t = messages[language];
+  useEffect(
+    () =>
+      gateway?.subscribe((user) => {
+        setIdentity(user);
+        setLoading(false);
+      }),
+    [gateway],
+  );
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.title = `Bookwell · ${t[mode]}`;
+  }, [language, mode, t]);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [mode]);
+  const changeMode = (next: typeof mode) => {
+    setMode(next);
+    setError("");
+    setNotice("");
+  };
+  const run = async (action: () => Promise<void>, success?: string) => {
+    if (busyLock.current) return;
+    busyLock.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await action();
+      if (success) setNotice(success);
+    } catch (e) {
+      const code = (e as { code?: string })?.code || "";
+      setError(
+        code === "auth/network-request-failed"
+          ? t.network
+          : code === "auth/too-many-requests"
+            ? t.limited
+            : /popup|cancelled/.test(code)
+              ? t.popup
+              : /weak-password|password-does-not-meet/.test(code)
+                ? t.weak
+                : /invalid-credential|wrong-password|user-not-found/.test(code)
+                  ? t.credentials
+                  : t.generic,
+      );
+    } finally {
+      busyLock.current = false;
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">
+        {language === "en" ? "Skip to sign in" : "انتقل إلى تسجيل الدخول"}
+      </a>
+      <header>
+        <a
+          className="brand"
+          href="https://booking.aladdinpop.com/"
+          aria-label="Bookwell"
+        >
+          <span aria-hidden="true">
+            B<span className="brand-check">✓</span>
+          </span>
+          Bookwell
+        </a>
+        <button
+          className="language"
+          onClick={() => setLanguage(language === "en" ? "ar" : "en")}
+          lang={language === "en" ? "ar" : "en"}
+        >
+          {t.language}
+        </button>
+      </header>
+      <main id="main">
+        <section className="welcome">
+          <span className="eyebrow">Bookwell</span>
+          <h1>{t.intro}</h1>
+          <p>{t.lead}</p>
+          <div className="calm-mark" aria-hidden="true">
+            ✓
+          </div>
+        </section>
+        <section className="auth-panel" aria-busy={busy || loading}>
+          {!gateway ? (
+            <>
+              <h2 ref={heading} tabIndex={-1}>
+                {t.signin}
+              </h2>
+              <p role="status">{t.unavailable}</p>
+            </>
+          ) : loading ? (
+            <p role="status">{t.busy}</p>
+          ) : identity ? (
+            <>
+              <span className="status-icon" aria-hidden="true">
+                ✓
+              </span>
+              <h2 ref={heading} tabIndex={-1}>
+                {identity.verified ? t.ready : t.verifyTitle}
+              </h2>
+              <p>{identity.verified ? t.readyBody : t.verifyBody}</p>
+              {!identity.verified && (
+                <>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const user = await gateway.refresh();
+                        setIdentity(user);
+                        if (user && !user.verified) setNotice(t.notVerified);
+                      })
+                    }
+                  >
+                    {t.verifiedCheck}
+                  </button>
+                  <button
+                    className="secondary"
+                    disabled={busy}
+                    onClick={() => run(gateway.verify, t.sent)}
+                  >
+                    {t.resend}
+                  </button>
+                </>
+              )}
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => run(gateway.signOut)}
+              >
+                {t.signout}
+              </button>
+            </>
+          ) : (
+            <>
+              <h2 ref={heading} tabIndex={-1}>
+                {mode === "signin"
+                  ? t.formTitle
+                  : mode === "signup"
+                    ? t.signupTitle
+                    : t.recoveryTitle}
+              </h2>
+              <p className="panel-lead">
+                {mode === "recovery"
+                  ? t.recoveryLead
+                  : mode === "signup"
+                    ? t.signupLead
+                    : t.signinLead}
+              </p>
+              {mode !== "recovery" && (
+                <>
+                  <button
+                    className="google secondary"
+                    disabled={busy}
+                    onClick={() => run(gateway.google)}
+                  >
+                    {t.google}
+                  </button>
+                  <p className="divider">{t.or}</p>
+                </>
+              )}
+              <form
+                key={mode}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = new FormData(e.currentTarget);
+                  const email = String(form.get("email") || "").trim();
+                  const password = String(form.get("password") || "");
+                  void run(
+                    () =>
+                      mode === "recovery"
+                        ? gateway.recover(email)
+                        : mode === "signup"
+                          ? gateway.signUp(email, password)
+                          : gateway.signIn(email, password),
+                    mode === "recovery" ? t.recovered : undefined,
+                  );
+                }}
+              >
+                <label htmlFor="email">{t.email}</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  dir="ltr"
+                  maxLength={254}
+                  required
+                  disabled={busy}
+                />
+                {mode !== "recovery" && (
+                  <>
+                    <label htmlFor="password">{t.password}</label>
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      autoComplete={
+                        mode === "signup" ? "new-password" : "current-password"
+                      }
+                      minLength={mode === "signup" ? 12 : undefined}
+                      maxLength={4096}
+                      required
+                      disabled={busy}
+                      aria-describedby={
+                        mode === "signup" ? "password-hint" : undefined
+                      }
+                    />
+                    {mode === "signup" && (
+                      <p id="password-hint" className="hint">
+                        {t.passwordHint}
+                      </p>
+                    )}
+                  </>
+                )}
+                <button type="submit" disabled={busy}>
+                  {busy
+                    ? t.busy
+                    : mode === "recovery"
+                      ? t.submitRecovery
+                      : t[mode]}
+                </button>
+              </form>
+              {mode === "signin" ? (
+                <>
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => changeMode("recovery")}
+                  >
+                    {t.forgot}
+                  </button>
+                  <p className="mode-switch">
+                    {t.newAccount}{" "}
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => changeMode("signup")}
+                    >
+                      {t.signup}
+                    </button>
+                  </p>
+                </>
+              ) : (
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => changeMode("signin")}
+                >
+                  {t.back}
+                </button>
+              )}
+            </>
+          )}
+          {error && (
+            <p className="feedback error" role="alert">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="feedback" role="status">
+              {notice}
+            </p>
+          )}
+        </section>
+      </main>
+      <footer>
+        <a href="https://booking.aladdinpop.com/">{t.marketing}</a>
+        <a
+          href={
+            "https://booking.aladdinpop.com/" +
+            (language === "ar" ? "ar/" : "") +
+            "privacy/"
+          }
+        >
+          {t.privacy}
+        </a>
+      </footer>
+    </div>
+  );
+}
