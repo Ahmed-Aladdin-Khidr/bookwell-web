@@ -1,0 +1,11 @@
+# Independent React preview hosting
+
+This project is the React client, separate from the retired WordPress Playground Pages project. Keep WordPress marketing, the existing public app/downloads and API production gates unchanged while preview acceptance is in progress.
+
+Use a new personal Cloudflare Pages Git project connected only to Ahmed-Aladdin-Khidr/bookwell-web, production branch main, Node24, build command `npm run verify:pages`, output `dist`. No Functions/Worker proxy, billing activation or zone-wide security changes. Do not re-enable the retired project named bookwell. Configure the existing Bookwell project's PUBLIC Firebase web API/app identifiers as VITE_FIREBASE_API_KEY and VITE_FIREBASE_APP_ID; no passwords or service-account credentials belong in this client. Missing client configuration intentionally leaves sign-in unavailable and must fail real preview acceptance.
+
+Pinned Wrangler4.173.1 exercises the real Pages static runtime locally. Public `_redirects` maps the Vite `/app/` assets and brand files to their emitted root folders, and serves English/Arabic deep links with the SPA entry. `_headers` preserves no-store/noindex/nosniff. The `hosting:check` script owns only its9440 test listener, shuts it down after acceptance and performs no Firebase/API calls. CI runs the same check after build.
+
+Before sharing a preview, verify public raw HTTP without cookies: valid TLS, no host challenge/cookie shell, actual JS/CSS/image content types and bytes, EN/AR deep links and private headers. Then verify the real browser startup/sign-in flows. Add ONLY the exact preview origin to the API CORS allowlist and Firebase authorized domains; never wildcard every pages.dev/PR hostname. Branch previews should remain disabled until an explicit acceptance use requires them. Account writes stay disabled pending full identity/migration acceptance.
+
+The current Pages Free plan allows500 builds/month with one concurrent build and a20minute build timeout. Sources checked12December2026: https://developers.cloudflare.com/pages/platform/limits/ and https://developers.cloudflare.com/pages/configuration/redirects/ . Public routing must still be verified on the actual deployment; local runtime acceptance alone does not prove provider availability or a released product.
