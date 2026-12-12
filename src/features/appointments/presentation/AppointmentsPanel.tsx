@@ -1,3 +1,4 @@
+import { appointmentActionOutcome } from "../domain/action-outcome";
 import { canRequestArrival } from "../domain/arrival";
 import { accountGateway, type AccountGateway } from "../../../core/api/account";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -136,7 +137,11 @@ export function AppointmentsPanel({
               : "arrivalUnavailable",
         );
       }
-      finish(controller.signal.aborted ? "cancelled" : "success");
+      finish(
+        controller.signal.aborted
+          ? "cancelled"
+          : appointmentActionOutcome("request_arrival", updated),
+      );
     } catch (error) {
       if (!controller.signal.aborted) setNotice("failed");
       finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));
@@ -160,9 +165,17 @@ export function AppointmentsPanel({
       if (!controller.signal.aborted) {
         setItems((old) => old.map((item) => (item.id === id ? updated : item)));
         setConfirm(null);
-        setNotice("cancelledNotice");
+        setNotice(
+          updated.status === "cancelled"
+            ? "cancelledNotice"
+            : "arrivalUnavailable",
+        );
       }
-      finish(controller.signal.aborted ? "cancelled" : "success");
+      finish(
+        controller.signal.aborted
+          ? "cancelled"
+          : appointmentActionOutcome("cancel_appointment", updated),
+      );
     } catch (error) {
       if (!controller.signal.aborted) setNotice("failed");
       finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));

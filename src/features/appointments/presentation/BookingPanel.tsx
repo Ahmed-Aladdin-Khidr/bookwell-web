@@ -1,3 +1,4 @@
+import { appointmentActionOutcome } from "../domain/action-outcome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   PatientAppointment,
@@ -142,7 +143,11 @@ export function BookingPanel({
         controller.signal,
       );
       if (!controller.signal.aborted) setResult(appointment);
-      finish(controller.signal.aborted ? "cancelled" : "success");
+      finish(
+        controller.signal.aborted
+          ? "cancelled"
+          : appointmentActionOutcome("book_appointment", appointment),
+      );
     } catch (error) {
       const outcome = safeOutcome(error);
       if (!controller.signal.aborted)
