@@ -68,3 +68,26 @@ it("load and mutation measurement preserve returned values and never label a del
   ).toHaveLength(0);
   track.mockRestore();
 });
+
+it("opt-out and re-enable invalidate an earlier action and delayed load", async () => {
+  const { measureLoad } = await import("./actions");
+  const { setAnalyticsPreference } = await import("./browser");
+  const track = vi.spyOn(usage, "track").mockImplementation(() => {});
+  setAnalyticsPreference(true);
+  const finish = startUsageAction("profile", "save_profile");
+  let resolve!: (value: string) => void;
+  const loaded = measureLoad(
+    "profile",
+    () =>
+      new Promise<string>((done) => {
+        resolve = done;
+      }),
+  );
+  setAnalyticsPreference(false);
+  setAnalyticsPreference(true);
+  finish("success");
+  resolve("private result");
+  expect(await loaded).toBe("private result");
+  expect(track.mock.calls.map((call) => call[0])).toEqual(["action_attempt"]);
+  track.mockRestore();
+});

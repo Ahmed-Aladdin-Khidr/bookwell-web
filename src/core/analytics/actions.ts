@@ -46,6 +46,7 @@ export function startUsageAction(
   screen: UsageEvent["screen"],
   action: NonNullable<UsageEvent["action"]>,
 ) {
+  const epoch = usage.epoch;
   const started = performance.now();
   let finished = false;
   recordUsage("action_attempt", screen, { action });
@@ -56,6 +57,7 @@ export function startUsageAction(
     if (finished) return;
     finished = true;
     activeActions.delete(abandon);
+    if (epoch !== usage.epoch) return;
     recordUsage(
       event ?? (outcome === "success" ? "action_success" : "action_failure"),
       screen,
@@ -88,10 +90,12 @@ export async function measureLoad<T>(
   operation: () => Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> {
+  const epoch = usage.epoch,
+    allowed = usage.allowed;
   const started = performance.now();
   try {
     const result = await operation();
-    if (!signal?.aborted)
+    if (allowed && epoch === usage.epoch && !signal?.aborted)
       recordUsage("load_complete", screen, {
         outcome: "success",
         duration: performance.now() - started,
@@ -99,7 +103,12 @@ export async function measureLoad<T>(
     return result;
   } catch (error) {
     const outcome = safeOutcome(error);
-    if (!signal?.aborted && outcome !== "cancelled")
+    if (
+      allowed &&
+      epoch === usage.epoch &&
+      !signal?.aborted &&
+      outcome !== "cancelled"
+    )
       recordUsage("app_error", screen, {
         outcome,
         duration: performance.now() - started,
