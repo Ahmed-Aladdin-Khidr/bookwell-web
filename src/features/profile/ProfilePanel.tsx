@@ -1,3 +1,8 @@
+const StaffQueuePanel = lazy(() =>
+  import("../queue/presentation/StaffQueuePanel").then((module) => ({
+    default: module.StaffQueuePanel,
+  })),
+);
 import { receptionGateway } from "../reception/data/gateway";
 import { directoryOwnerGateway } from "../directory/data/owner-gateway";
 import { OwnerDirectoryPanel } from "../directory/presentation/OwnerDirectoryPanel";
@@ -137,6 +142,16 @@ export function ProfilePanel({
         language={language}
         clinics={clinics}
         create={client.createClinic}
+        renderQueue={(clinic) => (
+          <Suspense fallback={<p role="status">{t.loading}</p>}>
+            <StaffQueuePanel
+              auth={auth}
+              uid={uid}
+              clinic={clinic}
+              language={language}
+            />
+          </Suspense>
+        )}
         renderAppointments={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
             <ReceptionPanel
