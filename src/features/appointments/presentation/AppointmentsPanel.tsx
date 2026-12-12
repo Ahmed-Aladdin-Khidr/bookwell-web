@@ -1,3 +1,4 @@
+import { canRequestArrival } from "../domain/arrival";
 import { accountGateway, type AccountGateway } from "../../../core/api/account";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PatientAppointment } from "@aladdin/bookwell-contract/client";
@@ -37,7 +38,15 @@ export function AppointmentsPanel({
     [failed, setFailed] = useState(false),
     [attempt, setAttempt] = useState(0),
     [confirm, setConfirm] = useState<string | null>(null),
-    [notice, setNotice] = useState<"cancelledNotice" | "failed" | null>(null);
+    [arrivalConfirm, setArrivalConfirm] = useState<string | null>(null),
+    [notice, setNotice] = useState<
+      | "cancelledNotice"
+      | "failed"
+      | "arrivalRequested"
+      | "alreadyCheckedIn"
+      | "arrivalUnavailable"
+      | null
+    >(null);
   const request = useRef<AbortController | null>(null),
     lock = useRef(false);
   useUsageScreen("appointment");
@@ -50,6 +59,7 @@ export function AppointmentsPanel({
     setItems([]);
     setNext(null);
     setConfirm(null);
+    setArrivalConfirm(null);
     setNotice(null);
     void profileClient
       .load(controller.signal)
@@ -98,6 +108,38 @@ export function AppointmentsPanel({
       }
     } catch {
       if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      if (!controller.signal.aborted) {
+        lock.current = false;
+        setBusy(false);
+      }
+    }
+  }
+  async function arrive(id: string) {
+    if (lock.current || arrivalConfirm !== id) return;
+    const finish = startUsageAction("appointment", "request_arrival");
+    lock.current = true;
+    setBusy(true);
+    setNotice(null);
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      const updated = await client.arrive(id, controller.signal);
+      if (!controller.signal.aborted) {
+        setItems((old) => old.map((item) => (item.id === id ? updated : item)));
+        setArrivalConfirm(null);
+        setNotice(
+          updated.status === "scheduled" && updated.arrivalRequestedAt != null
+            ? "arrivalRequested"
+            : updated.status === "checked_in"
+              ? "alreadyCheckedIn"
+              : "arrivalUnavailable",
+        );
+      }
+      finish(controller.signal.aborted ? "cancelled" : "success");
+    } catch (error) {
+      if (!controller.signal.aborted) setNotice("failed");
+      finish(controller.signal.aborted ? "cancelled" : safeOutcome(error));
     } finally {
       if (!controller.signal.aborted) {
         lock.current = false;
@@ -194,6 +236,48 @@ export function AppointmentsPanel({
                 </bdi>
               </p>
             )}
+            {!item.practitionerAvailable &&
+              ["scheduled", "checked_in"].includes(item.status) && (
+                <p>{t.providerUnavailable}</p>
+              )}
+            {item.status === "scheduled" && item.arrivalRequestedAt != null && (
+              <p role="status">{t.arrivalWaiting}</p>
+            )}
+            {canRequestArrival(item) &&
+              (arrivalConfirm === item.id ? (
+                <div className="cancel-confirmation">
+                  <p>{t.arrivalConfirm}</p>
+                  <div className="appointment-actions">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void arrive(item.id)}
+                    >
+                      {t.sendArrival}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => setArrivalConfirm(null)}
+                    >
+                      {t.notYet}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setArrivalConfirm(item.id);
+                    setConfirm(null);
+                    setNotice(null);
+                  }}
+                >
+                  {t.arrive}
+                </button>
+              ))}
             {["scheduled", "checked_in"].includes(item.status) &&
               (confirm === item.id ? (
                 <div className="cancel-confirmation">
@@ -223,6 +307,7 @@ export function AppointmentsPanel({
                   disabled={busy}
                   onClick={() => {
                     setConfirm(item.id);
+                    setArrivalConfirm(null);
                     setNotice(null);
                   }}
                 >

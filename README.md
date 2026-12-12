@@ -46,3 +46,9 @@ Public times link to a short-lived booking selection containing only validated p
 My appointments offers bounded pagination, retained history, retry/refresh and explicit cancellation confirmation. Only eligible scheduled/check-in appointments expose cancellation. Component state stays in memory, requests abort on unmount/account changes, and no patient details, public selection IDs or raw errors enter analytics. EN/AR screens preserve drafts across language changes.
 
 Validation includes consent, retry/idempotency, profile sequencing, late response cancellation, status rendering, pagination recovery and public/private transport separation. Full hosted account acceptance, reception arrival/check-in, queue, notifications, video and final deployed analytics gates remain before launch.
+
+## Patient arrival
+
+On the booked clinic's local day, eligible physical appointments offer an explicit “I'm at the clinic” confirmation. The API receives only confirmPresent=true on the patient's owned route and retains the first timestamp. The UI keeps the appointment scheduled and explains that reception must confirm check-in. Video, cancelled, already requested/checked-in and unassigned-practitioner appointments do not offer physical arrival. Removed clinician assignments instead show a handover/contact explanation. Failed requests retain confirmation for retry, and a concurrent cancellation is never labelled arrived.
+
+Arrival uses the shared categorical request_arrival analytics action; entered/contact/appointment details stay out of telemetry. Reception's staff schedule/check-in interface is separate pending work. Backend account activation and final hosted analytics acceptance remain gated.

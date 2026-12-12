@@ -107,3 +107,135 @@ it("does not offer cancellation for completed or consulting appointments", async
   ).not.toBeInTheDocument();
   expect(screen.getByText("الاستشارة جارية")).toBeInTheDocument();
 });
+
+it("requests arrival only after explicit confirmation and keeps scheduled until reception checks in", async () => {
+  const current = {
+    ...appointment,
+    startsAt: Date.now(),
+    endsAt: Date.now() + 1800000,
+  };
+  const arrive = vi.fn(async () => ({
+    ...current,
+    arrivalRequestedAt: current.startsAt,
+    checkedInAt: null,
+  }));
+  render(
+    <AppointmentsPanel
+      auth={auth}
+      uid="patient"
+      language="en"
+      profileClient={profiles}
+      client={{
+        ...client,
+        list: async () => ({ appointments: [current], nextAfter: null }),
+        arrive,
+      }}
+    />,
+  );
+  await screen.findByText("Synthetic public clinic");
+  await userEvent.click(
+    screen.getByRole("button", { name: "I'm at the clinic" }),
+  );
+  expect(arrive).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Not yet" }));
+  expect(arrive).not.toHaveBeenCalled();
+  await userEvent.click(
+    screen.getByRole("button", { name: "I'm at the clinic" }),
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Send arrival request" }),
+  );
+  expect(
+    await screen.findByText(
+      "Arrival sent to reception. Please wait for reception to confirm check-in.",
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Booked", { exact: true })).toBeInTheDocument();
+  expect(
+    screen.queryByText("Checked in", { exact: true }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "I'm at the clinic" }),
+  ).not.toBeInTheDocument();
+  expect(arrive).toHaveBeenCalledTimes(1);
+});
+it("retains the request confirmation on failure and never marks a cancelled response as arrived", async () => {
+  const current = {
+    ...appointment,
+    startsAt: Date.now(),
+    endsAt: Date.now() + 1800000,
+  };
+  const arrive = vi
+    .fn()
+    .mockRejectedValueOnce(Error("PRIVATE provider message"))
+    .mockResolvedValueOnce({
+      ...current,
+      status: "cancelled",
+      arrivalRequestedAt: current.startsAt,
+    });
+  render(
+    <AppointmentsPanel
+      auth={auth}
+      uid="patient"
+      language="en"
+      profileClient={profiles}
+      client={{
+        ...client,
+        list: async () => ({ appointments: [current], nextAfter: null }),
+        arrive,
+      }}
+    />,
+  );
+  await screen.findByText("Synthetic public clinic");
+  await userEvent.click(
+    screen.getByRole("button", { name: "I'm at the clinic" }),
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Send arrival request" }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "could not confirm",
+  );
+  expect(screen.queryByText(/PRIVATE provider/)).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Send arrival request" }),
+  );
+  expect(
+    await screen.findByText(
+      "Your appointment has changed. Review its current status or contact the clinic.",
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Cancelled", { exact: true })).toBeInTheDocument();
+  expect(screen.queryByText(/Arrival sent/)).not.toBeInTheDocument();
+});
+it("shows a handover explanation instead of an arrival action for a removed clinician", async () => {
+  render(
+    <AppointmentsPanel
+      auth={auth}
+      uid="patient"
+      language="ar"
+      profileClient={profiles}
+      client={{
+        ...client,
+        list: async () => ({
+          appointments: [
+            {
+              ...appointment,
+              startsAt: Date.now(),
+              practitionerAvailable: false,
+            },
+          ],
+          nextAfter: null,
+        }),
+      }}
+    />,
+  );
+  expect(
+    await screen.findByText(
+      "لم يعد هذا الممارس مُعيّنًا للموعد. تواصل مع العيادة لتأكيد موعدك.",
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "أنا في العيادة" }),
+  ).not.toBeInTheDocument();
+});

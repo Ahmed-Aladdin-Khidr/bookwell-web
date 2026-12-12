@@ -29,6 +29,7 @@ export type AppointmentGateway = {
     input: AppointmentCreate,
     signal: AbortSignal,
   ) => Promise<PatientAppointment>;
+  arrive: (id: string, signal: AbortSignal) => Promise<PatientAppointment>;
   cancel: (id: string, signal: AbortSignal) => Promise<PatientAppointment>;
 };
 export function appointmentGateway(
@@ -66,6 +67,11 @@ export function appointmentGateway(
       ),
     book: (appointmentCreate, signal) =>
       privateApi.bookAppointment({ appointmentCreate }, { signal }),
+    arrive: (appointmentId, signal) =>
+      privateApi.requestAppointmentArrival(
+        { appointmentId, arrivalRequest: { confirmPresent: true } },
+        { signal },
+      ),
     cancel: (appointmentId, signal) =>
       privateApi.cancelMyAppointment({ appointmentId }, { signal }),
   };
