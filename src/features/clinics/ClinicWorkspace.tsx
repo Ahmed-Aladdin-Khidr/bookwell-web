@@ -20,6 +20,7 @@ const copy = {
     busy: "Creating…",
     owner: "Owner",
     team: "Manage team",
+    directory: "Public clinic profile",
     practitioner: "Practitioner",
     receptionist: "Receptionist",
     patient: "Patient",
@@ -37,6 +38,7 @@ const copy = {
     busy: "جارٍ الإنشاء…",
     owner: "المالك",
     team: "إدارة الفريق",
+    directory: "الملف العام للعيادة",
     practitioner: "ممارس صحي",
     receptionist: "موظف الاستقبال",
     patient: "مريض",
@@ -48,8 +50,10 @@ export function ClinicWorkspace({
   create,
   onCreated,
   renderTeam,
+  renderDirectory,
 }: {
   renderTeam?: (clinicId: number) => ReactNode;
+  renderDirectory?: (clinic: ClinicMembership) => ReactNode;
   language: Language;
   clinics: ClinicMembership[];
   create: (
@@ -90,7 +94,15 @@ export function ClinicWorkspace({
               {clinic.isOwner && renderTeam && (
                 <details>
                   <summary>{t.team}</summary>
-                  <LazyTeam clinicId={clinic.clinicId} render={renderTeam} />
+                  <LazyClinicSection
+                    render={() => renderTeam(clinic.clinicId)}
+                  />
+                </details>
+              )}
+              {clinic.isOwner && renderDirectory && (
+                <details>
+                  <summary>{t.directory}</summary>
+                  <LazyClinicSection render={() => renderDirectory(clinic)} />
                 </details>
               )}
             </li>
@@ -188,13 +200,7 @@ export function ClinicWorkspace({
   );
 }
 
-function LazyTeam({
-  clinicId,
-  render,
-}: {
-  clinicId: number;
-  render: (id: number) => ReactNode;
-}) {
+function LazyClinicSection({ render }: { render: () => ReactNode }) {
   const [opened, setOpened] = useState(false);
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -205,5 +211,5 @@ function LazyTeam({
     parent.addEventListener("toggle", update);
     return () => parent.removeEventListener("toggle", update);
   }, []);
-  return <div ref={element}>{opened ? render(clinicId) : null}</div>;
+  return <div ref={element}>{opened ? render() : null}</div>;
 }
