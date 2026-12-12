@@ -1,7 +1,13 @@
 import { appointmentActionOutcome } from "../domain/action-outcome";
 import { canRequestArrival } from "../domain/arrival";
 import { accountGateway, type AccountGateway } from "../../../core/api/account";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { queueCopy } from "../../queue/presentation/messages";
+const PatientQueuePanel = lazy(() =>
+  import("../../queue/presentation/QueuePanel").then((module) => ({
+    default: module.PatientQueuePanel,
+  })),
+);
 import type { PatientAppointment } from "@aladdin/bookwell-contract/client";
 import type { AuthGateway } from "../../../core/auth/gateway";
 import type { Language } from "../../../core/i18n/messages";
@@ -48,6 +54,7 @@ export function AppointmentsPanel({
       | "arrivalUnavailable"
       | null
     >(null);
+  const [queueId, setQueueId] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null),
     lock = useRef(false);
   useUsageScreen("appointment");
@@ -61,6 +68,7 @@ export function AppointmentsPanel({
     setNext(null);
     setConfirm(null);
     setArrivalConfirm(null);
+    setQueueId(null);
     setNotice(null);
     void profileClient
       .load(controller.signal)
@@ -256,6 +264,57 @@ export function AppointmentsPanel({
             {item.status === "scheduled" && item.arrivalRequestedAt != null && (
               <p role="status">{t.arrivalWaiting}</p>
             )}
+            {item.kind === "clinic" &&
+              (queueId === item.id ||
+                ["scheduled", "checked_in", "in_consultation"].includes(
+                  item.status,
+                )) && (
+                <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-expanded={queueId === item.id}
+                    onClick={() =>
+                      setQueueId((current) =>
+                        current === item.id ? null : item.id,
+                      )
+                    }
+                  >
+                    {queueId === item.id
+                      ? queueCopy[language].close
+                      : queueCopy[language].view}
+                  </button>
+                  {queueId === item.id && (
+                    <Suspense
+                      fallback={
+                        <p role="status">{queueCopy[language].loading}</p>
+                      }
+                    >
+                      <PatientQueuePanel
+                        auth={auth}
+                        uid={uid}
+                        appointmentId={item.id}
+                        zone={item.clinic.timezone}
+                        language={language}
+                        onSnapshot={(snapshot) =>
+                          setItems((current) =>
+                            current.map((row) =>
+                              row.id === item.id
+                                ? {
+                                    ...row,
+                                    status: snapshot.status,
+                                    practitionerAvailable:
+                                      snapshot.practitionerAvailable,
+                                  }
+                                : row,
+                            ),
+                          )
+                        }
+                      />
+                    </Suspense>
+                  )}
+                </>
+              )}
             {canRequestArrival(item) &&
               (arrivalConfirm === item.id ? (
                 <div className="cancel-confirmation">

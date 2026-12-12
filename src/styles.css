@@ -1182,3 +1182,42 @@ main.workspace-main {
   gap: 0.75rem;
   align-items: center;
 }
+.queue-panel {
+  margin-block: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #cbded8;
+  border-radius: 1.25rem;
+  background: #fff;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.queue-panel h2,
+.queue-panel h4 {
+  margin-block-start: 0;
+}
+.queue-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+.queue-counts > div {
+  background: #edf5f2;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.queue-counts dt {
+  font-size: 0.95rem;
+}
+.queue-counts dd {
+  font-size: 1.8rem;
+  font-weight: 650;
+  margin: 0.5rem 0 0;
+}
+.queue-position {
+  display: block;
+  font-size: 2.5rem;
+  color: #106b61;
+}
+.queue-updated {
+  font-size: 0.95rem;
+}

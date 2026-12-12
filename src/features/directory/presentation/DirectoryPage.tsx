@@ -11,6 +11,11 @@ const PublicAvailabilityPanel = lazy(() =>
     (module) => ({ default: module.PublicAvailabilityPanel }),
   ),
 );
+const PublicQueuePanel = lazy(() =>
+  import("../../queue/presentation/QueuePanel").then((module) => ({
+    default: module.PublicQueuePanel,
+  })),
+);
 import type {
   PublicClinic,
   PublicClinicSummary,
@@ -400,6 +405,7 @@ function ClinicProfile({
     [notFound, setNotFound] = useState(!isClinicSlug(slug)),
     [attempt, setAttempt] = useState(0);
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
   const t = directoryCopy[language];
   useEffect(() => {
     if (!isClinicSlug(slug)) return;
@@ -505,6 +511,23 @@ function ClinicProfile({
           <p className="hint">
             {t.zone}: <bdi>{profile.timezone}</bdi>
           </p>
+          <details
+            className="public-availability"
+            onToggle={(event) => setQueueOpen(event.currentTarget.open)}
+          >
+            <summary>
+              {language === "ar" ? "في العيادة الآن" : "At the clinic now"}
+            </summary>
+            {queueOpen && (
+              <Suspense fallback={<p role="status">{t.loading}</p>}>
+                <PublicQueuePanel
+                  slug={profile.slug}
+                  zone={profile.timezone}
+                  language={language}
+                />
+              </Suspense>
+            )}
+          </details>
           <details
             className="public-availability"
             onToggle={(event) => setAvailabilityOpen(event.currentTarget.open)}
