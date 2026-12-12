@@ -1364,3 +1364,9 @@ main.workspace-main {
     padding: 0.6rem;
   }
 }
+
+@media (max-width: 340px) {
+  .notification-detail-contact bdi {
+    font-size: max(14px, 0.85rem);
+  }
+}
