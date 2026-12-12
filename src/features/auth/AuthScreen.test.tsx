@@ -14,6 +14,9 @@ const gateway = (identity: Identity | null = null): AuthGateway => ({
   recover: vi.fn(async () => {}),
   verify: vi.fn(async () => {}),
   refresh: vi.fn(async () => identity),
+  accessToken: vi.fn(async () => {
+    throw new Error("test_no_network");
+  }),
   signOut: vi.fn(async () => {}),
 });
 describe("account journeys", () => {

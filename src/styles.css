@@ -21,12 +21,14 @@ body {
   margin: 0;
 }
 button,
-input {
+input,
+select {
   font: inherit;
 }
 button,
 a,
-input {
+input,
+select {
   -webkit-tap-highlight-color: transparent;
 }
 a {
@@ -51,7 +53,8 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #388d82;
   outline-offset: 4px;
 }
@@ -189,7 +192,8 @@ label {
   margin-bottom: 7px;
   font-weight: 600;
 }
-input {
+input,
+select {
   width: 100%;
   min-height: 50px;
   padding: 10px 13px;
@@ -199,7 +203,8 @@ input {
   background: #fff;
   color: #214348;
 }
-input:focus {
+input:focus,
+select:focus {
   border-color: #176b64;
 }
 .hint {

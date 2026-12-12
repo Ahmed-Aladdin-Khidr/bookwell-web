@@ -7,5 +7,6 @@ export type AuthGateway = {
   recover: (email: string) => Promise<void>;
   verify: () => Promise<void>;
   refresh: () => Promise<Identity | null>;
+  accessToken: (expectedUid: string) => Promise<string>;
   signOut: () => Promise<void>;
 };

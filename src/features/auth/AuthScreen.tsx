@@ -1,3 +1,4 @@
+import { ProfilePanel } from "../profile/ProfilePanel";
 import { useEffect, useRef, useState } from "react";
 import type { AuthGateway, Identity } from "../../core/auth/gateway";
 import { messages, type Language } from "../../core/i18n/messages";
@@ -119,6 +120,14 @@ export function AuthScreen({ gateway }: { gateway: AuthGateway | null }) {
                 {identity.verified ? t.ready : t.verifyTitle}
               </h2>
               <p>{identity.verified ? t.readyBody : t.verifyBody}</p>
+              {identity.verified && (
+                <ProfilePanel
+                  key={identity.uid}
+                  auth={gateway}
+                  uid={identity.uid}
+                  language={language}
+                />
+              )}
               {!identity.verified && (
                 <>
                   <button
