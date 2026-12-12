@@ -22,6 +22,7 @@ const copy = {
     owner: "Owner",
     team: "Manage team",
     directory: "Public clinic profile",
+    availability: "Appointment times",
     practitioner: "Practitioner",
     receptionist: "Receptionist",
     patient: "Patient",
@@ -40,6 +41,7 @@ const copy = {
     owner: "المالك",
     team: "إدارة الفريق",
     directory: "الملف العام للعيادة",
+    availability: "أوقات المواعيد",
     practitioner: "ممارس صحي",
     receptionist: "موظف الاستقبال",
     patient: "مريض",
@@ -52,9 +54,11 @@ export function ClinicWorkspace({
   onCreated,
   renderTeam,
   renderDirectory,
+  renderAvailability,
 }: {
   renderTeam?: (clinicId: number) => ReactNode;
   renderDirectory?: (clinic: ClinicMembership) => ReactNode;
+  renderAvailability?: (clinic: ClinicMembership) => ReactNode;
   language: Language;
   clinics: ClinicMembership[];
   create: (
@@ -94,6 +98,18 @@ export function ClinicWorkspace({
                       : t.patient}
               </span>
               <bdi>{clinic.timezone}</bdi>
+              {(clinic.isOwner ||
+                ["practitioner", "dentist", "receptionist"].includes(
+                  clinic.role,
+                )) &&
+                renderAvailability && (
+                  <details>
+                    <summary>{t.availability}</summary>
+                    <LazyClinicSection
+                      render={() => renderAvailability(clinic)}
+                    />
+                  </details>
+                )}
               {clinic.isOwner && renderTeam && (
                 <details>
                   <summary>{t.team}</summary>
