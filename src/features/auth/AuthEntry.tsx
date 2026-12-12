@@ -7,11 +7,18 @@ const gateway = authWithUsage(firebaseGateway());
 export default function AuthEntry({
   invitation,
   booking,
+  platformRequested = false,
 }: {
   invitation: InvitationIntent;
   booking: BookingIntent;
+  platformRequested?: boolean;
 }) {
   return (
-    <AuthScreen gateway={gateway} invitation={invitation} booking={booking} />
+    <AuthScreen
+      gateway={gateway}
+      invitation={invitation}
+      booking={booking}
+      platformRequested={platformRequested}
+    />
   );
 }

@@ -13,6 +13,9 @@ installUsageLifecycle(abandonUsageActions, () =>
 const invitation = consumeInvitation(location, history);
 const booking = consumeBooking(location, history);
 const route = directoryRoute(location.pathname);
+const platformRequested = /^\/(?:app\/(?:ar\/)?|ar\/app\/)platform\/?$/.test(
+  location.pathname,
+);
 const AuthEntry = lazy(() => import("./features/auth/AuthEntry"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -20,7 +23,11 @@ createRoot(document.getElementById("root")!).render(
       <DirectoryPage language={route.language} slug={route.slug} />
     ) : (
       <Suspense fallback={<p role="status">Bookwell…</p>}>
-        <AuthEntry invitation={invitation} booking={booking} />
+        <AuthEntry
+          invitation={invitation}
+          booking={booking}
+          platformRequested={platformRequested}
+        />
       </Suspense>
     )}
   </StrictMode>,

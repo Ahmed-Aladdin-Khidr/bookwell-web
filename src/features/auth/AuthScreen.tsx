@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const PlatformPanel = lazy(
+  () => import("../platform/presentation/PlatformPanel"),
+);
 import { BookingPanel } from "../appointments/presentation/BookingPanel";
 import { AppointmentsPanel } from "../appointments/presentation/AppointmentsPanel";
 import type { BookingIntent } from "../appointments/intent";
@@ -15,10 +19,12 @@ export function AuthScreen({
   gateway,
   invitation: initialInvitation = null,
   booking: initialBooking = null,
+  platformRequested = false,
 }: {
   gateway: AuthGateway | null;
   invitation?: InvitationIntent;
   booking?: BookingIntent;
+  platformRequested?: boolean;
 }) {
   const [invitation, setInvitation] = useState(initialInvitation);
   const [booking, setBooking] = useState(initialBooking);
@@ -41,16 +47,18 @@ export function AuthScreen({
       ? identity.verified
         ? booking && "slotId" in booking
           ? "booking"
-          : section === "appointments"
-            ? "appointment"
-            : "profile"
+          : platformRequested
+            ? "platform_admin"
+            : section === "appointments"
+              ? "appointment"
+              : "profile"
         : "verification"
       : mode === "signin"
         ? "signin"
         : mode === "signup"
           ? "signup"
           : "recovery",
-    !loading,
+    !loading && !(identity?.verified && platformRequested),
   );
   const heading = useRef<HTMLHeadingElement>(null);
   const busyLock = useRef(false);
@@ -72,9 +80,9 @@ export function AuthScreen({
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.title = workspace
-      ? `${t.workspace} · Bookwell`
+      ? `${platformRequested ? (language === "ar" ? "إدارة المنصة" : "Platform administration") : t.workspace} · Bookwell`
       : `Bookwell · ${identity ? t.verifyTitle : t[mode]}`;
-  }, [language, mode, t, workspace, identity]);
+  }, [language, mode, t, workspace, identity, platformRequested]);
   useEffect(() => {
     heading.current?.focus();
   }, [mode]);
@@ -150,49 +158,64 @@ export function AuthScreen({
       <main id="main" className={workspace ? "workspace-main" : undefined}>
         {workspace ? (
           <div className="workspace-heading">
-            <h1>{t.workspace}</h1>
+            <h1>
+              {platformRequested
+                ? language === "ar"
+                  ? "إدارة المنصة"
+                  : "Platform administration"
+                : t.workspace}
+            </h1>
             <nav aria-label={t.workspaceNav}>
+              {platformRequested && (
+                <a href={appPath(language)}>
+                  {language === "ar" ? "مساحة العمل" : "Workspace"}
+                </a>
+              )}
               <a className="browse-link" href={appPath(language, "clinics/")}>
                 {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
               </a>
-              {!booking && !(invitation && "token" in invitation) && (
-                <button
-                  type="button"
-                  className="secondary"
-                  aria-expanded={settingsOpen}
-                  aria-controls="account-settings"
-                  onClick={() => {
-                    setSection("workspace");
-                    setSettingsOpen((value) => !value);
-                  }}
-                >
-                  {t.account}
-                </button>
-              )}
-              {!booking && !(invitation && "token" in invitation) && (
-                <>
+              {!platformRequested &&
+                !booking &&
+                !(invitation && "token" in invitation) && (
                   <button
-                    className="secondary"
                     type="button"
-                    aria-pressed={section === "appointments"}
+                    className="secondary"
+                    aria-expanded={settingsOpen}
+                    aria-controls="account-settings"
                     onClick={() => {
-                      setSettingsOpen(false);
-                      setSection("appointments");
+                      setSection("workspace");
+                      setSettingsOpen((value) => !value);
                     }}
                   >
-                    {appointmentCopy[language].title}
+                    {t.account}
                   </button>
-                  {section === "appointments" && (
+                )}
+              {!platformRequested &&
+                !booking &&
+                !(invitation && "token" in invitation) && (
+                  <>
                     <button
+                      className="secondary"
                       type="button"
-                      className="text-button"
-                      onClick={() => setSection("workspace")}
+                      aria-pressed={section === "appointments"}
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        setSection("appointments");
+                      }}
                     >
-                      {appointmentCopy[language].back}
+                      {appointmentCopy[language].title}
                     </button>
-                  )}
-                </>
-              )}
+                    {section === "appointments" && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => setSection("workspace")}
+                      >
+                        {appointmentCopy[language].back}
+                      </button>
+                    )}
+                  </>
+                )}
             </nav>
           </div>
         ) : (
@@ -256,34 +279,51 @@ export function AuthScreen({
                   <p>{t.verifyBody}</p>
                 </>
               )}
-              {identity.verified && invitation && "token" in invitation && (
-                <InvitationPanel
-                  key={identity.uid}
-                  auth={gateway}
-                  uid={identity.uid}
-                  language={language}
-                  token={invitation.token}
-                  onJoined={() => {
-                    setInvitation(null);
-                    setProfileVersion((n) => n + 1);
-                  }}
-                  onDismiss={() => setInvitation(null)}
-                />
-              )}
-              {identity.verified && booking && "slotId" in booking && (
-                <BookingPanel
-                  key={`${identity.uid}:${booking.slotId}`}
-                  auth={gateway}
-                  uid={identity.uid}
-                  language={language}
-                  selection={booking}
-                  onDismiss={() => {
-                    setBooking(null);
-                    setSection("appointments");
-                  }}
-                />
+              {identity.verified && platformRequested && (
+                <Suspense fallback={<p role="status">Bookwell…</p>}>
+                  <PlatformPanel
+                    key={identity.uid}
+                    auth={gateway}
+                    uid={identity.uid}
+                    language={language}
+                  />
+                </Suspense>
               )}
               {identity.verified &&
+                !platformRequested &&
+                invitation &&
+                "token" in invitation && (
+                  <InvitationPanel
+                    key={identity.uid}
+                    auth={gateway}
+                    uid={identity.uid}
+                    language={language}
+                    token={invitation.token}
+                    onJoined={() => {
+                      setInvitation(null);
+                      setProfileVersion((n) => n + 1);
+                    }}
+                    onDismiss={() => setInvitation(null)}
+                  />
+                )}
+              {identity.verified &&
+                !platformRequested &&
+                booking &&
+                "slotId" in booking && (
+                  <BookingPanel
+                    key={`${identity.uid}:${booking.slotId}`}
+                    auth={gateway}
+                    uid={identity.uid}
+                    language={language}
+                    selection={booking}
+                    onDismiss={() => {
+                      setBooking(null);
+                      setSection("appointments");
+                    }}
+                  />
+                )}
+              {identity.verified &&
+                !platformRequested &&
                 !(booking && "slotId" in booking) &&
                 !(invitation && "token" in invitation) &&
                 section === "appointments" && (
@@ -295,6 +335,7 @@ export function AuthScreen({
                   />
                 )}
               {identity.verified &&
+                !platformRequested &&
                 !(booking && "slotId" in booking) &&
                 !(invitation && "token" in invitation) &&
                 section === "workspace" && (
