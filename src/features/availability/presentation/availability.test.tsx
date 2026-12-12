@@ -237,6 +237,9 @@ it("withdrawing an open time requires confirmation and keeps a cancelled status 
   });
   await actor.click(withdraw);
   expect(api.cancel).not.toHaveBeenCalled();
+  expect(
+    screen.queryByRole("button", { name: "Saving…", hidden: true }),
+  ).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Keep time" })).toHaveFocus();
   await actor.click(screen.getByRole("button", { name: "Keep time" }));
   expect(withdraw).toHaveFocus();

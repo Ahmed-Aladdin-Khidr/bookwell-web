@@ -15,6 +15,7 @@ export function SlotForm({
   owner,
   members,
   busy,
+  disabled = false,
   save,
 }: {
   language: Language;
@@ -23,6 +24,7 @@ export function SlotForm({
   owner: boolean;
   members: StaffMember[];
   busy: boolean;
+  disabled?: boolean;
   save: (input: SlotCreate) => Promise<unknown>;
 }) {
   const t = availabilityCopy[language],
@@ -57,7 +59,7 @@ export function SlotForm({
       noValidate
       onSubmit={async (event) => {
         event.preventDefault();
-        if (lock.current || busy) return;
+        if (lock.current || busy || disabled) return;
         const finish = startUsageAction("clinic_availability", "create_slot");
         setError(null);
         const startsAt =
@@ -126,8 +128,7 @@ export function SlotForm({
         }
       }}
     >
-      <fieldset disabled={busy}>
-        <legend>{t.create}</legend>
+      <fieldset disabled={busy || disabled}>
         {owner && (
           <>
             <label htmlFor={id + "-clinician"}>{t.clinician}</label>

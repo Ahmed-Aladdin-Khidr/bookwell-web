@@ -42,7 +42,7 @@ export function ManagedAvailabilityPanel({
     readLock = useRef(false),
     writeLock = useRef(false),
     teamLock = useRef(false),
-    heading = useRef<HTMLHeadingElement>(null),
+    heading = useRef<HTMLElement>(null),
     keep = useRef<HTMLButtonElement>(null),
     restore = useRef<HTMLButtonElement | null>(null);
   const canCreate =
@@ -247,10 +247,12 @@ export function ManagedAvailabilityPanel({
     }
   }
   return (
-    <section className="availability-panel" aria-label={t.title}>
-      <h4 ref={heading} tabIndex={-1}>
-        {t.title}
-      </h4>
+    <section
+      className="availability-panel"
+      aria-label={t.title}
+      ref={heading}
+      tabIndex={-1}
+    >
       <p className="hint">
         {t.zone}: <bdi>{clinic.timezone}</bdi>
       </p>
@@ -351,7 +353,8 @@ export function ManagedAvailabilityPanel({
             accountId={accountId}
             owner={clinic.isOwner}
             members={members}
-            busy={busy || confirm !== null}
+            busy={busy}
+            disabled={confirm !== null}
             save={save}
           />
         </details>
