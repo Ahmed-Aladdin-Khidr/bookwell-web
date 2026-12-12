@@ -366,7 +366,8 @@ footer a {
   display: grid;
   gap: 12px;
 }
-.clinic-list li {
+.clinic-list > li,
+.team-list > li {
   display: grid;
   gap: 8px;
   padding: 16px;
@@ -912,4 +913,26 @@ footer {
   font-weight: 700;
   cursor: pointer;
   min-height: 44px;
+}
+
+/* Grid items must shrink within a narrow, enlarged-text clinic workspace. */
+.clinic-list,
+.slot-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.clinic-list > li,
+.clinic-list > li > details,
+.slot-form {
+  min-width: 0;
+  max-width: 100%;
+}
+.slot-form fieldset {
+  width: 100%;
+  max-width: 100%;
+}
+.slot-form legend {
+  max-width: 100%;
+}
+.availability-panel bdi {
+  overflow-wrap: anywhere;
 }
