@@ -660,3 +660,30 @@ footer a {
     padding-inline: 12px;
   }
 }
+
+.directory-filter-panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: fit-content;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 18px;
+  border: 1px solid #b9d7ca;
+  border-radius: 12px;
+  background: #fff;
+  color: #176b64;
+  font-weight: 650;
+}
+.directory-filter-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.directory-filter-panel > summary:focus-visible {
+  outline: 3px solid #388d82;
+  outline-offset: 4px;
+}
+.directory-filter-panel[open] > summary {
+  margin-bottom: 12px;
+}

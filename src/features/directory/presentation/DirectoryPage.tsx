@@ -177,45 +177,49 @@ function ClinicList({
         <h1>{t.title}</h1>
         <p>{t.lead}</p>
       </section>
-      <form
-        className="directory-filters"
-        aria-label={t.filter}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          setFilters({
-            specialty: String(data.get("specialty") || "").trim(),
-            location: String(data.get("location") || "").trim(),
-          });
-        }}
-      >
-        <div>
-          <label htmlFor="directory-specialty">{t.specialty}</label>
-          <input
-            id="directory-specialty"
-            name="specialty"
-            maxLength={80}
-            autoComplete="off"
-          />
-        </div>
-        <div>
-          <label htmlFor="directory-location">{t.location}</label>
-          <input
-            id="directory-location"
-            name="location"
-            maxLength={160}
-            autoComplete="off"
-          />
-        </div>
-        <button type="submit">{t.filter}</button>
-        <button
-          className="text-button"
-          type="reset"
-          onClick={() => setFilters({ specialty: "", location: "" })}
+      <details className="directory-filter-panel">
+        <summary>
+          {t.filters}
+          <span aria-hidden="true">⌄</span>
+        </summary>
+        <form
+          className="directory-filters"
+          id="directory-filter-form"
+          onReset={() => setFilters({ specialty: "", location: "" })}
+          aria-label={t.filter}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setFilters({
+              specialty: String(data.get("specialty") || "").trim(),
+              location: String(data.get("location") || "").trim(),
+            });
+          }}
         >
-          {t.reset}
-        </button>
-      </form>
+          <div>
+            <label htmlFor="directory-specialty">{t.specialty}</label>
+            <input
+              id="directory-specialty"
+              name="specialty"
+              maxLength={80}
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label htmlFor="directory-location">{t.location}</label>
+            <input
+              id="directory-location"
+              name="location"
+              maxLength={160}
+              autoComplete="off"
+            />
+          </div>
+          <button type="submit">{t.filter}</button>
+          <button className="text-button" type="reset">
+            {t.reset}
+          </button>
+        </form>
+      </details>
       <section
         aria-label={t.results}
         aria-busy={busy}
@@ -247,7 +251,17 @@ function ClinicList({
             <h2>
               {filters.specialty || filters.location ? t.noMatches : t.empty}
             </h2>
-            <a href={appPath(language)}>{t.manage}</a>
+            {filters.specialty || filters.location ? (
+              <button
+                type="reset"
+                form="directory-filter-form"
+                className="secondary"
+              >
+                {language === "ar" ? "عرض كل العيادات" : "Show all clinics"}
+              </button>
+            ) : (
+              <a href={appPath(language)}>{t.manage}</a>
+            )}
           </div>
         )}
         {!!clinics.length && (

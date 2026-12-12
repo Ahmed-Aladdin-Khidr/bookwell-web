@@ -65,6 +65,9 @@ it("applies bounded filters and clears them explicitly", async () => {
   render(<DirectoryPage language="en" client={client} />);
   await screen.findByText(clinic.name);
   const actor = userEvent.setup();
+  await actor.click(
+    screen.getByText("Filter clinics", { selector: "summary" }),
+  );
   await actor.type(screen.getByLabelText("Specialty"), "طب عام");
   await actor.type(screen.getByLabelText("City or area"), "Synthetic city");
   await actor.click(screen.getByRole("button", { name: "Find clinics" }));
@@ -115,10 +118,15 @@ it("shows honest empty and filtered-empty states without injecting demo clinics"
   render(<DirectoryPage language="en" client={client} />);
   await screen.findByText("No clinics have published a profile yet.");
   const actor = userEvent.setup();
+  await actor.click(
+    screen.getByText("Filter clinics", { selector: "summary" }),
+  );
   await actor.type(screen.getByLabelText("Specialty"), "Skin care");
   await actor.click(screen.getByRole("button", { name: "Find clinics" }));
   await screen.findByText("No clinics match these filters.");
   expect(screen.queryByText(clinic.name)).not.toBeInTheDocument();
+  await actor.click(screen.getByRole("button", { name: "Show all clinics" }));
+  await screen.findByText("No clinics have published a profile yet.");
 });
 it("aborts requests on unmount and retries an initial error without displaying provider details", async () => {
   const client = gateway();
@@ -137,6 +145,9 @@ it("renders Arabic clinic data and RTL with translated controls", async () => {
   render(<DirectoryPage language="ar" client={gateway()} />);
   await screen.findByText(clinic.nameAr);
   expect(document.documentElement.dir).toBe("rtl");
+  await userEvent.click(
+    screen.getByText("تصفية العيادات", { selector: "summary" }),
+  );
   expect(screen.getByLabelText("التخصص")).toBeVisible();
   expect(screen.getByRole("heading", { name: "ابحث عن عيادتك" })).toBeVisible();
 });
