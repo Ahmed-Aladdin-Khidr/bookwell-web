@@ -34,3 +34,7 @@ Public clinic profiles load upcoming appointment times only when their availabil
 Scheduling interprets a clock time in the clinic's IANA zone, independently of the browser zone. A pinned [Temporal polyfill](https://github.com/js-temporal/temporal-polyfill) identifies nonexistent times and asks for an explicit UTC-offset choice when a clock time repeats. Displayed instants include offsets. This larger form dependency is loaded only when staff open scheduling. Public pagination and read failures retain clear retry/refresh actions; requests are cancelled when the workspace closes.
 
 Availability metrics use fixed shared categories only. Actual hosted client/account acceptance, patient booking, check-in, live queue, video and native scheduling screens remain unfinished; this source feature does not enable production account writes.
+
+## Signed-in workspace
+
+Verified accounts use a full-width workspace with clinic work first, instead of the sign-in marketing column and narrow authentication card. Account settings open on demand from workspace navigation or their summary, retain entered values when switching language, and disappear on sign-out. Email verification remains a separate gated screen. The browser title and skip link reflect the current state. This layout change does not activate production account writes or complete the booking/queue workflows.

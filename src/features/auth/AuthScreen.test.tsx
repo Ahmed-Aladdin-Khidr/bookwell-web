@@ -110,7 +110,7 @@ describe("account journeys", () => {
       screen.getByRole("button", { name: "I’ve verified my email" }),
     );
     expect(
-      await screen.findByRole("heading", { name: "You’re signed in" }),
+      await screen.findByRole("heading", { name: "Your workspace" }),
     ).toBeVisible();
   });
   it("maps credential failure to safe feedback instead of exposing provider details", async () => {
@@ -139,4 +139,63 @@ describe("account journeys", () => {
       screen.queryByRole("button", { name: "Continue with Google" }),
     ).not.toBeInTheDocument();
   });
+});
+it("verified accounts get a full workspace and open account settings without losing clinic context or entered values", async () => {
+  const identity: Identity = {
+    uid: "synthetic",
+    email: "person@example.invalid",
+    verified: true,
+  };
+  let emit: ((identity: Identity | null) => void) | undefined;
+  const auth = gateway(identity);
+  auth.subscribe = (listener) => {
+    emit = listener;
+    listener(identity);
+    return () => {};
+  };
+  auth.accessToken = vi.fn(async () => "synthetic-only-token");
+  auth.signOut = vi.fn(async () => emit?.(null));
+  const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({
+      user: {
+        id: 1,
+        name: "Synthetic person",
+        email: identity.email,
+        phone: "",
+        language: "en",
+      },
+      clinics: [],
+    }),
+  );
+  try {
+    render(<AuthScreen gateway={auth} />);
+    const actor = userEvent.setup();
+    expect(
+      await screen.findByRole("heading", { name: "Your workspace", level: 1 }),
+    ).toBeVisible();
+    expect(document.querySelector(".welcome")).toBeNull();
+    expect(screen.queryByText(/being connected/)).not.toBeInTheDocument();
+    expect(document.querySelector("main")).toHaveClass("workspace-main");
+    await screen.findByText("Your profile", { selector: "summary" });
+    expect(screen.getByLabelText("Full name")).not.toBeVisible();
+    await actor.click(screen.getByRole("button", { name: "Account settings" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Full name")).toBeVisible(),
+    );
+    await actor.type(screen.getByLabelText("Full name"), " edited");
+    await actor.click(screen.getByRole("button", { name: "العربية" }));
+    expect(
+      screen.getByRole("heading", { name: "مساحة عملك", level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByLabelText("الاسم الكامل")).toHaveValue(
+      "Synthetic person edited",
+    );
+    await actor.click(screen.getByRole("button", { name: "تسجيل الخروج" }));
+    await waitFor(() =>
+      expect(screen.queryByLabelText("الاسم الكامل")).not.toBeInTheDocument(),
+    );
+    expect(document.querySelector(".welcome")).not.toBeNull();
+  } finally {
+    fetch.mockRestore();
+  }
 });

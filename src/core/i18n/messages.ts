@@ -29,9 +29,9 @@ export const messages = {
     notVerified:
       "Your email is not verified yet. Open the link in your inbox, then try again.",
     signout: "Sign out",
-    ready: "You’re signed in",
-    readyBody:
-      "The new clinic workspace is being connected. Your appointments have not been changed.",
+    workspace: "Your workspace",
+    account: "Account settings",
+    workspaceNav: "Workspace navigation",
     marketing: "About Bookwell",
     privacy: "Privacy",
     busy: "Please wait…",
@@ -78,8 +78,9 @@ export const messages = {
     notVerified:
       "لم يتم تأكيد بريدك بعد. افتح الرابط في الرسالة ثم حاول مجددًا.",
     signout: "تسجيل الخروج",
-    ready: "تم تسجيل الدخول",
-    readyBody: "نعمل على ربط مساحة عمل العيادة الجديدة. لم تتغير مواعيدك.",
+    workspace: "مساحة عملك",
+    account: "إعدادات الحساب",
+    workspaceNav: "التنقل في مساحة العمل",
     marketing: "عن Bookwell",
     privacy: "الخصوصية",
     busy: "يرجى الانتظار…",

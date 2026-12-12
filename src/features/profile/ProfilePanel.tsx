@@ -47,11 +47,15 @@ export function ProfilePanel({
   uid,
   language,
   client: supplied,
+  settingsOpen,
+  onSettingsOpenChange,
 }: {
   auth: AuthGateway;
   uid: string;
   language: Language;
   client?: AccountGateway;
+  settingsOpen?: boolean;
+  onSettingsOpenChange?: (open: boolean) => void;
 }) {
   const client = useMemo(
     () => supplied ?? accountGateway(auth, uid),
@@ -75,6 +79,12 @@ export function ProfilePanel({
   const saveRequest = useRef<AbortController | null>(null),
     lock = useRef(false);
   const t = copy[language];
+  const [localSettingsOpen, setLocalSettingsOpen] = useState(false);
+  const accountOpen = settingsOpen ?? localSettingsOpen;
+  const settingsSummary = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (accountOpen) settingsSummary.current?.focus();
+  }, [accountOpen, profile !== null]);
   useEffect(() => {
     const controller = new AbortController();
     setProfile(null);
@@ -98,7 +108,7 @@ export function ProfilePanel({
   }, [client, attempt]);
   if (failed)
     return (
-      <div>
+      <div id="account-settings">
         <p role="alert">{t.unavailable}</p>
         <button
           className="secondary"
@@ -108,7 +118,12 @@ export function ProfilePanel({
         </button>
       </div>
     );
-  if (!profile) return <p role="status">{t.loading}</p>;
+  if (!profile)
+    return (
+      <p id="account-settings" role="status">
+        {t.loading}
+      </p>
+    );
   return (
     <>
       <ClinicWorkspace
@@ -152,82 +167,95 @@ export function ProfilePanel({
           )
         }
       />
-      <form
-        aria-label={t.title}
-        aria-busy={busy}
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (lock.current) return;
-          lock.current = true;
-          setBusy(true);
-          setFeedback(null);
-          const values = new FormData(event.currentTarget),
-            controller = new AbortController();
-          saveRequest.current = controller;
-          try {
-            const updated = await client.save(
-              {
-                name: String(values.get("name") || "").trim(),
-                phone: String(values.get("phone") || "").trim(),
-                language: values.get("language") === "ar" ? "ar" : "en",
-              },
-              controller.signal,
-            );
-            if (!controller.signal.aborted) {
-              setProfile(updated);
-              setFeedback("saved");
-            }
-          } catch {
-            if (!controller.signal.aborted) setFeedback("error");
-          } finally {
-            lock.current = false;
-            if (!controller.signal.aborted) setBusy(false);
-          }
+      <details
+        id="account-settings"
+        className="workspace-account"
+        open={accountOpen}
+        onToggle={(event) => {
+          const open = event.currentTarget.open;
+          if (settingsOpen === undefined) setLocalSettingsOpen(open);
+          onSettingsOpenChange?.(open);
         }}
       >
-        <h3>{t.title}</h3>
-        <p>
-          {t.email}: <bdi>{profile.email}</bdi>
-        </p>
-        <label htmlFor="profile-name">{t.name}</label>
-        <input
-          id="profile-name"
-          name="name"
-          autoComplete="name"
-          defaultValue={profile.name}
-          required
-          minLength={1}
-          maxLength={100}
-          disabled={busy}
-        />
-        <label htmlFor="profile-phone">{t.phone}</label>
-        <input
-          id="profile-phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          dir="ltr"
-          defaultValue={profile.phone}
-          maxLength={30}
-          disabled={busy}
-        />
-        <label htmlFor="profile-language">{t.preferred}</label>
-        <select
-          id="profile-language"
-          name="language"
-          defaultValue={profile.language}
-          disabled={busy}
+        <summary ref={settingsSummary}>{t.title}</summary>
+        <form
+          aria-label={t.title}
+          aria-busy={busy}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (lock.current) return;
+            lock.current = true;
+            setBusy(true);
+            setFeedback(null);
+            const values = new FormData(event.currentTarget),
+              controller = new AbortController();
+            saveRequest.current = controller;
+            try {
+              const updated = await client.save(
+                {
+                  name: String(values.get("name") || "").trim(),
+                  phone: String(values.get("phone") || "").trim(),
+                  language: values.get("language") === "ar" ? "ar" : "en",
+                },
+                controller.signal,
+              );
+              if (!controller.signal.aborted) {
+                setProfile(updated);
+                setFeedback("saved");
+              }
+            } catch {
+              if (!controller.signal.aborted) setFeedback("error");
+            } finally {
+              lock.current = false;
+              if (!controller.signal.aborted) setBusy(false);
+            }
+          }}
         >
-          <option value="en">English</option>
-          <option value="ar">العربية</option>
-        </select>
-        <button disabled={busy} type="submit">
-          {t.save}
-        </button>
-        {feedback && (
-          <p role={feedback === "error" ? "alert" : "status"}>{t[feedback]}</p>
-        )}
-      </form>
+          <p>
+            {t.email}: <bdi>{profile.email}</bdi>
+          </p>
+          <label htmlFor="profile-name">{t.name}</label>
+          <input
+            id="profile-name"
+            name="name"
+            autoComplete="name"
+            defaultValue={profile.name}
+            required
+            minLength={1}
+            maxLength={100}
+            disabled={busy}
+          />
+          <label htmlFor="profile-phone">{t.phone}</label>
+          <input
+            id="profile-phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            dir="ltr"
+            defaultValue={profile.phone}
+            maxLength={30}
+            disabled={busy}
+          />
+          <label htmlFor="profile-language">{t.preferred}</label>
+          <select
+            id="profile-language"
+            name="language"
+            defaultValue={profile.language}
+            disabled={busy}
+          >
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+          <button disabled={busy} type="submit">
+            {t.save}
+          </button>
+          {feedback && (
+            <p role={feedback === "error" ? "alert" : "status"}>
+              {t[feedback]}
+            </p>
+          )}
+        </form>
+      </details>
     </>
   );
 }
