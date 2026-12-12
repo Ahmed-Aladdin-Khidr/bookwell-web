@@ -16,6 +16,7 @@ export function AuthScreen({
 }) {
   const [invitation, setInvitation] = useState(initialInvitation);
   const [profileVersion, setProfileVersion] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(
     /^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en",
   );
@@ -40,6 +41,8 @@ export function AuthScreen({
   const heading = useRef<HTMLHeadingElement>(null);
   const busyLock = useRef(false);
   const t = messages[language];
+  const workspace = identity?.verified === true && !loading;
+  useEffect(() => setSettingsOpen(false), [identity?.uid]);
   useEffect(
     () =>
       gateway?.subscribe((user) => {
@@ -51,8 +54,10 @@ export function AuthScreen({
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-    document.title = `Bookwell · ${t[mode]}`;
-  }, [language, mode, t]);
+    document.title = workspace
+      ? `${t.workspace} · Bookwell`
+      : `Bookwell · ${identity ? t.verifyTitle : t[mode]}`;
+  }, [language, mode, t, workspace, identity]);
   useEffect(() => {
     heading.current?.focus();
   }, [mode]);
@@ -93,12 +98,20 @@ export function AuthScreen({
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
-        {language === "en" ? "Skip to sign in" : "انتقل إلى تسجيل الدخول"}
+        {workspace
+          ? language === "en"
+            ? "Skip to workspace"
+            : "انتقل إلى مساحة العمل"
+          : language === "en"
+            ? "Skip to sign in"
+            : "انتقل إلى تسجيل الدخول"}
       </a>
       <header>
         <a
           className="brand"
-          href="https://booking.aladdinpop.com/"
+          href={
+            workspace ? appPath(language) : "https://booking.aladdinpop.com/"
+          }
           aria-label="Bookwell"
         >
           <img
@@ -117,20 +130,45 @@ export function AuthScreen({
           {t.language}
         </button>
       </header>
-      <main id="main">
-        <section className="welcome">
-          <span className="eyebrow">Bookwell</span>
-          <h1>{t.intro}</h1>
-          <p>{t.lead}</p>
-          <a className="browse-link" href={appPath(language, "clinics/")}>
-            {language === "ar" ? "تصفح العيادات" : "Browse clinics"}{" "}
-            <span aria-hidden="true">{language === "ar" ? "←" : "→"}</span>
-          </a>
-          <div className="calm-mark" aria-hidden="true">
-            ✓
+      <main id="main" className={workspace ? "workspace-main" : undefined}>
+        {workspace ? (
+          <div className="workspace-heading">
+            <h1>{t.workspace}</h1>
+            <nav aria-label={t.workspaceNav}>
+              <a className="browse-link" href={appPath(language, "clinics/")}>
+                {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
+              </a>
+              {!(invitation && "token" in invitation) && (
+                <button
+                  type="button"
+                  className="secondary"
+                  aria-expanded={settingsOpen}
+                  aria-controls="account-settings"
+                  onClick={() => setSettingsOpen((value) => !value)}
+                >
+                  {t.account}
+                </button>
+              )}
+            </nav>
           </div>
-        </section>
-        <section className="auth-panel" aria-busy={busy || loading}>
+        ) : (
+          <section className="welcome">
+            <span className="eyebrow">Bookwell</span>
+            <h1>{t.intro}</h1>
+            <p>{t.lead}</p>
+            <a className="browse-link" href={appPath(language, "clinics/")}>
+              {language === "ar" ? "تصفح العيادات" : "Browse clinics"}{" "}
+              <span aria-hidden="true">{language === "ar" ? "←" : "→"}</span>
+            </a>
+            <div className="calm-mark" aria-hidden="true">
+              ✓
+            </div>
+          </section>
+        )}
+        <section
+          className={workspace ? "workspace-panel" : "auth-panel"}
+          aria-busy={busy || loading}
+        >
           {invitation && (
             <p role={"invalid" in invitation ? "alert" : "status"}>
               {"invalid" in invitation
@@ -154,13 +192,17 @@ export function AuthScreen({
             <p role="status">{t.busy}</p>
           ) : identity ? (
             <>
-              <span className="status-icon" aria-hidden="true">
-                ✓
-              </span>
-              <h2 ref={heading} tabIndex={-1}>
-                {identity.verified ? t.ready : t.verifyTitle}
-              </h2>
-              <p>{identity.verified ? t.readyBody : t.verifyBody}</p>
+              {!identity.verified && (
+                <>
+                  <span className="status-icon" aria-hidden="true">
+                    ✓
+                  </span>
+                  <h2 ref={heading} tabIndex={-1}>
+                    {t.verifyTitle}
+                  </h2>
+                  <p>{t.verifyBody}</p>
+                </>
+              )}
               {identity.verified && invitation && "token" in invitation && (
                 <InvitationPanel
                   key={identity.uid}
@@ -181,6 +223,8 @@ export function AuthScreen({
                   auth={gateway}
                   uid={identity.uid}
                   language={language}
+                  settingsOpen={settingsOpen}
+                  onSettingsOpenChange={setSettingsOpen}
                 />
               )}
               {!identity.verified && (

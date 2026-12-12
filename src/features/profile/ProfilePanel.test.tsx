@@ -22,6 +22,9 @@ it("loads saved identity and submits only editable profile fields including Arab
   render(
     <ProfilePanel auth={auth} uid="synthetic" language="en" client={api} />,
   );
+  await userEvent.click(
+    await screen.findByText("Your profile", { selector: "summary" }),
+  );
   const input = await screen.findByLabelText("Full name");
   const actor = userEvent.setup();
   await actor.clear(input);
@@ -48,7 +51,11 @@ it("offers a bounded retry and never renders raw provider failure details", asyn
   expect(await screen.findByRole("alert")).toHaveTextContent("تعذر تحميل");
   expect(screen.queryByText("private backend details")).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "حاول مرة أخرى" }));
-  expect(await screen.findByLabelText("الاسم الكامل")).toHaveValue(user.name);
+  await userEvent.click(
+    await screen.findByText("ملفك الشخصي", { selector: "summary" }),
+  );
+  expect(await screen.findByLabelText("الاسم الكامل")).toBeVisible();
+  expect(screen.getByLabelText("الاسم الكامل")).toHaveValue(user.name);
 });
 it("unmount cancels an in-flight save and disables duplicate submission", async () => {
   const api = client();
@@ -59,6 +66,9 @@ it("unmount cancels an in-flight save and disables duplicate submission", async 
   });
   const view = render(
     <ProfilePanel auth={auth} uid="synthetic" language="en" client={api} />,
+  );
+  await userEvent.click(
+    await screen.findByText("Your profile", { selector: "summary" }),
   );
   await screen.findByLabelText("Full name");
   await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
@@ -71,6 +81,9 @@ it("save failure preserves entered values and shows safe feedback", async () => 
   vi.mocked(api.save).mockRejectedValue(new Error("private failure"));
   render(
     <ProfilePanel auth={auth} uid="synthetic" language="en" client={api} />,
+  );
+  await userEvent.click(
+    await screen.findByText("Your profile", { selector: "summary" }),
   );
   const input = await screen.findByLabelText("Full name");
   await userEvent.type(input, " edited");
