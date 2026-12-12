@@ -1,5 +1,18 @@
 export const appointmentCopy = {
   en: {
+    providerUnavailable:
+      "This clinician is no longer assigned. Contact the clinic to confirm your appointment.",
+    arrive: "I'm at the clinic",
+    arrivalConfirm:
+      "Tell reception you are here? Reception will verify your presence before check-in.",
+    sendArrival: "Send arrival request",
+    notYet: "Not yet",
+    arrivalRequested:
+      "Arrival sent to reception. Please wait for reception to confirm check-in.",
+    arrivalWaiting: "Waiting for reception to confirm your arrival.",
+    arrivalUnavailable:
+      "Your appointment has changed. Review its current status or contact the clinic.",
+    alreadyCheckedIn: "Reception has already confirmed your arrival.",
     title: "Your appointments",
     booking: "Review your appointment",
     loading: "Loading appointment details…",
@@ -52,6 +65,18 @@ export const appointmentCopy = {
       "These details will be saved in your profile and shared with the clinic only after you confirm your appointment.",
   },
   ar: {
+    providerUnavailable:
+      "لم يعد هذا الممارس مُعيّنًا للموعد. تواصل مع العيادة لتأكيد موعدك.",
+    arrive: "أنا في العيادة",
+    arrivalConfirm:
+      "هل تريد إبلاغ الاستقبال بوصولك؟ سيتحقق الاستقبال من حضورك قبل تسجيل الوصول.",
+    sendArrival: "إرسال طلب الوصول",
+    notYet: "ليس الآن",
+    arrivalRequested:
+      "تم إبلاغ الاستقبال بوصولك. انتظر تأكيد تسجيل الوصول من الاستقبال.",
+    arrivalWaiting: "في انتظار تأكيد الاستقبال لوصولك.",
+    arrivalUnavailable: "تغيّر موعدك. راجع حالته الحالية أو تواصل مع العيادة.",
+    alreadyCheckedIn: "أكد الاستقبال وصولك بالفعل.",
     title: "مواعيدك",
     booking: "راجع موعدك",
     loading: "جارٍ تحميل تفاصيل الموعد…",

@@ -77,5 +77,9 @@ export const client: AppointmentGateway = {
   preview: async () => preview,
   list: async () => ({ appointments: [appointment], nextAfter: null }),
   book: async () => appointment,
+  arrive: async () => ({
+    ...appointment,
+    arrivalRequestedAt: appointment.startsAt,
+  }),
   cancel: async () => ({ ...appointment, status: "cancelled" }),
 };

@@ -96,3 +96,38 @@ it("does not send a private booking after the signed-in UID changes", async () =
   ).rejects.toThrow("identity_changed");
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it("sends only deliberate presence on the authenticated owned arrival route", async () => {
+  const accessToken = vi.fn(async (_uid: string) => "synthetic-token");
+  const fetcher = vi.fn(
+    async () =>
+      new Response(
+        JSON.stringify({
+          ...appointment,
+          arrivalRequestedAt: appointment.startsAt,
+          checkedInAt: null,
+        }),
+      ),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const result = await appointmentGateway(
+    { accessToken } as unknown as AuthGateway,
+    "expected-patient",
+  ).arrive(appointment.id, new AbortController().signal);
+  const [url, options] = fetcher.mock.calls[0] as unknown as [
+    string,
+    RequestInit,
+  ];
+  expect(url).toBe(
+    "https://api.booking.aladdinpop.com/v1/me/appointments/" +
+      appointment.id +
+      "/arrival",
+  );
+  expect(JSON.parse(options.body as string)).toEqual({ confirmPresent: true });
+  expect(accessToken).toHaveBeenCalledWith("expected-patient");
+  expect(result.status).toBe("scheduled");
+  expect(result.checkedInAt).toBeNull();
+  expect(new Headers(options.headers).get("authorization")).toBe(
+    "Bearer synthetic-token",
+  );
+});
