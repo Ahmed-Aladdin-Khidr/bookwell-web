@@ -93,27 +93,9 @@ header {
   font-weight: 750;
   color: #214348;
 }
-.brand > span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: #176b64;
-  color: #fff;
-}
-.brand-check {
-  position: absolute;
-  font-size: 10px;
-  inset-inline-end: -3px;
-  top: -3px;
-  width: 17px;
-  height: 17px;
-  text-align: center;
-  background: #e4f2ed;
-  color: #176b64;
-  border-radius: 50%;
+.brand img {
+  display: block;
+  flex: 0 0 auto;
 }
 .language {
   background: transparent;
