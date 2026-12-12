@@ -758,3 +758,34 @@ textarea:focus-visible {
 .publication-confirm button {
   margin-block: 6px;
 }
+
+.usage-preferences {
+  max-width: 360px;
+  min-width: 0;
+  text-align: start;
+}
+.usage-preferences summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.usage-preferences label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.usage-preferences input {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  flex: 0 0 22px;
+  accent-color: #176b64;
+}
+.usage-preferences p {
+  overflow-wrap: anywhere;
+}
+footer {
+  flex-wrap: wrap;
+}
