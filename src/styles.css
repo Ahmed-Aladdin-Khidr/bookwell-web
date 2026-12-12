@@ -343,3 +343,35 @@ footer a {
 .skip-link:focus {
   top: 8px;
 }
+
+.clinic-workspace {
+  border-bottom: 1px solid #e0e9e4;
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+.clinic-workspace summary {
+  cursor: pointer;
+  padding-block: 14px;
+  color: #176b64;
+  font-weight: 650;
+  min-height: 48px;
+}
+.clinic-workspace summary:focus-visible {
+  outline: 3px solid #388d82;
+  outline-offset: 4px;
+}
+.clinic-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.clinic-list li {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #d6e5dd;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  background: #f6faf8;
+}
