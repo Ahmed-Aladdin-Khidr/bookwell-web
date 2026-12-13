@@ -1,3 +1,4 @@
+import { publicEmailHref } from "./contact-link";
 import { useUsageScreen } from "../../../core/analytics/use-screen";
 import {
   recordUsage,
@@ -499,9 +500,7 @@ function ClinicProfile({
               {p.publicEmail && (
                 <p>
                   {t.email}:{" "}
-                  <a
-                    href={`mailto:${encodeURIComponent(p.publicEmail).replace("%40", "@")}`}
-                  >
+                  <a href={publicEmailHref(p.publicEmail)}>
                     <bdi>{p.publicEmail}</bdi>
                   </a>
                 </p>
