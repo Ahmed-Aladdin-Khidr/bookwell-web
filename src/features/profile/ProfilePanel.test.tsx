@@ -94,3 +94,31 @@ it("save failure preserves entered values and shows safe feedback", async () => 
   expect(input).toHaveValue("Synthetic person edited");
   expect(screen.queryByText("private failure")).not.toBeInTheDocument();
 });
+
+it("keeps deferred Calendly out of the released clinician workspace in both languages", async () => {
+  const api = client();
+  vi.mocked(api.load).mockResolvedValue({
+    user,
+    clinics: [
+      {
+        clinicId: 7,
+        name: "Synthetic clinic",
+        slug: "synthetic-clinic",
+        timezone: "UTC",
+        role: "practitioner",
+        isOwner: true,
+      },
+    ],
+  });
+  const view = render(
+    <ProfilePanel auth={auth} uid="synthetic" language="en" client={api} />,
+  );
+  await screen.findByText("Synthetic clinic");
+  expect(screen.queryByText(/Calendly/)).not.toBeInTheDocument();
+  expect(screen.getByText("Live clinic desk")).toBeInTheDocument();
+  view.rerender(
+    <ProfilePanel auth={auth} uid="synthetic" language="ar" client={api} />,
+  );
+  expect(screen.queryByText(/Calendly/)).not.toBeInTheDocument();
+  expect(screen.getByText("مكتب العيادة المباشر")).toBeInTheDocument();
+});
