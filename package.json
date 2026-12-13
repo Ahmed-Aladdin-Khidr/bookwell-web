@@ -24,7 +24,7 @@
   },
   "homepage": "https://github.com/Ahmed-Aladdin-Khidr/bookwell-web#readme",
   "dependencies": {
-    "@aladdin/bookwell-contract": "github:Ahmed-Aladdin-Khidr/bookwell-sdk#4bad89079ab2ce046bb0bcd1a28e7fae4a62f24d",
+    "@aladdin/bookwell-contract": "github:Ahmed-Aladdin-Khidr/bookwell-sdk#8b5796439004f3685d3b95121c00c1c185542b2b",
     "@js-temporal/polyfill": "0.5.1",
     "firebase": "13.5.0",
     "react": "19.3.1",

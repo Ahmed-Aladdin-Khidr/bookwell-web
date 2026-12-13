@@ -1,0 +1,82 @@
+.video-room {
+  border: 1px solid #bcd9d1;
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 24px);
+  margin-block: 16px;
+  background: #f5faf7;
+  min-width: 0;
+}
+.video-room h4 {
+  font-size: 1.15rem;
+  margin-block: 0 12px;
+}
+.video-badge {
+  font-size: 0.85rem;
+  color: #24655d;
+}
+.video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 14px;
+}
+.video-actions > button {
+  min-height: 44px;
+  min-width: 44px;
+  flex: 1 1 140px;
+}
+.video-streams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+.video-streams > div {
+  min-width: 0;
+}
+.video-streams video {
+  width: 100%;
+  max-height: 320px;
+  min-height: 120px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #12383c;
+  border-radius: 12px;
+}
+.video-confirmation {
+  border-inline-start: 3px solid #08756d;
+  padding: 12px;
+  margin-block: 16px;
+  background: #fff;
+}
+.video-consent {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-room * {
+    animation: none;
+    transition: none;
+  }
+}
+
+.video-audio-tile {
+  min-height: 120px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 12px;
+  background: #e7f3ed;
+  color: #24655d;
+  text-align: center;
+}
+.video-room > button {
+  margin-inline-end: 12px;
+  margin-block: 8px;
+}
+.video-actions > button:only-child {
+  flex: 0 1 auto;
+}
