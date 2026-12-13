@@ -258,7 +258,10 @@ function VideoRoom({
         {state.loading
           ? t.loading
           : session
-            ? t[session.state]
+            ? session.state === "admitted" &&
+              ["acquiring", "connecting", "connected"].includes(phase ?? "")
+              ? null
+              : t[session.state]
             : !state.failure
               ? t.noRequest
               : ""}
@@ -287,20 +290,25 @@ function VideoRoom({
               autoPlay
               playsInline
               aria-label={t.remote}
+              hidden={!!state.remote && !state.remote.getVideoTracks().length}
             />
+            {state.remote && !state.remote.getVideoTracks().length && (
+              <AudioTile label={t.audioOnly} />
+            )}
             {!state.remote && <p>{t.waitingMedia}</p>}
           </div>
           <div>
             <p>{t.local}</p>
-            <video
-              ref={localVideo}
-              autoPlay
-              playsInline
-              muted
-              aria-label={t.local}
-            />
-            {state.local && !state.local.getVideoTracks().length && (
-              <p>{t.audioOnly}</p>
+            {state.local?.getVideoTracks().length ? (
+              <video
+                ref={localVideo}
+                autoPlay
+                playsInline
+                muted
+                aria-label={t.local}
+              />
+            ) : (
+              <AudioTile label={t.audioOnly} />
             )}
           </div>
         </div>
@@ -458,5 +466,25 @@ function VideoRoom({
         {t.refresh}
       </button>
     </section>
+  );
+}
+
+function AudioTile({ label }: { label: string }) {
+  return (
+    <div className="video-audio-tile">
+      <svg
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        aria-hidden="true"
+      >
+        <rect x="8" y="2" width="8" height="13" rx="4" />
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+      </svg>
+      <span>{label}</span>
+    </div>
   );
 }
