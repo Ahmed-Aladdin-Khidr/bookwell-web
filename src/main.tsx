@@ -11,6 +11,9 @@ import "./styles.css";
 installUsageLifecycle(abandonUsageActions, () =>
   recordUsage("app_error", "app", { outcome: "unknown" }),
 );
+const notificationRequested = location.hash === "#notifications";
+if (notificationRequested)
+  history.replaceState(null, "", location.pathname + location.search);
 const invitation = consumeInvitation(location, history);
 const booking = consumeBooking(location, history);
 const route = directoryRoute(location.pathname);
@@ -25,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
     ) : (
       <Suspense fallback={<p role="status">Bookwell…</p>}>
         <AuthEntry
+          notificationRequested={notificationRequested}
           invitation={invitation}
           booking={booking}
           platformRequested={platformRequested}

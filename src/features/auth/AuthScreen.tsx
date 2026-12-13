@@ -1,3 +1,4 @@
+import { stopPushBeforeLogout } from "../push/data/logout";
 import { InstallGuide } from "../install/InstallGuide";
 import { WorkspaceGuide } from "../guide/WorkspaceGuide";
 import {
@@ -32,17 +33,19 @@ export function AuthScreen({
   invitation: initialInvitation = null,
   booking: initialBooking = null,
   platformRequested = false,
+  notificationRequested = false,
 }: {
   gateway: AuthGateway | null;
   invitation?: InvitationIntent;
   booking?: BookingIntent;
   platformRequested?: boolean;
+  notificationRequested?: boolean;
 }) {
   const [invitation, setInvitation] = useState(initialInvitation);
   const [booking, setBooking] = useState(initialBooking);
   const [section, setSection] = useState<
     "workspace" | "appointments" | "notifications"
-  >("workspace");
+  >(notificationRequested ? "notifications" : "workspace");
   const [profileVersion, setProfileVersion] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(
@@ -443,7 +446,12 @@ export function AuthScreen({
                 <button
                   className="text-button"
                   disabled={busy}
-                  onClick={() => run(gateway.signOut)}
+                  onClick={() =>
+                    run(async () => {
+                      await stopPushBeforeLogout(gateway, identity.uid);
+                      await gateway.signOut();
+                    })
+                  }
                 >
                   {t.signout}
                 </button>

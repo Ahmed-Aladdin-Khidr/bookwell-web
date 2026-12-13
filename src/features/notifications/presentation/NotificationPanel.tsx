@@ -1,3 +1,4 @@
+import { PushPreferences } from "../../push/presentation/PushPreferences";
 import type { NotificationContextGateway } from "../data/context-gateway";
 const NotificationContextPanel = lazy(() =>
   import("./NotificationContextPanel").then((module) => ({
@@ -164,6 +165,9 @@ function InboxSession({
           </p>
         )}
       </div>
+      {!denied && state.data && (
+        <PushPreferences auth={auth} uid={uid} language={language} />
+      )}
       <p>{t.lead}</p>
       <p className="hint">{t.privacy}</p>
       <p className="hint">{t.localTime}</p>
