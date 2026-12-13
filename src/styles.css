@@ -1390,3 +1390,19 @@ main.workspace-main {
     font-size: max(14px, 0.85rem);
   }
 }
+
+.calendly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.calendly-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+.calendly-confirmation p {
+  flex-basis: 100%;
+}

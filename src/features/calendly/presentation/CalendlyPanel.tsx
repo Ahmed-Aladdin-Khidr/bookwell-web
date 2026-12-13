@@ -233,7 +233,7 @@ function Connection({
       ) : (
         <p role="status">{t.loading}</p>
       )}
-      <div className="form-actions">
+      <div className="calendly-actions">
         <button
           className="secondary"
           disabled={busy}
@@ -257,7 +257,7 @@ function Connection({
             )}
             {data.status !== "not_connected" &&
               (confirmVersion === data.version ? (
-                <div>
+                <div className="calendly-confirmation">
                   <p>{t.confirmText}</p>
                   <button
                     disabled={busy}
