@@ -12,7 +12,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node --test tools/private-analytics-policy.test.mjs
+      - run: node --test tools/test-private-analytics-policy.mjs
       - run: npm run brand:check
       - run: npm run format:check
       - run: npm test
