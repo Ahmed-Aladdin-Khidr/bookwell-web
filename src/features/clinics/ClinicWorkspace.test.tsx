@@ -157,3 +157,33 @@ it("defers public profile settings and offers them only to clinic owners", async
   ).toBeVisible();
   expect(renderDirectory).toHaveBeenCalledWith(clinic);
 });
+it("shows Calendly only to clinicians, including returning clinicians, never owner-only or reception roles", async () => {
+  const renderCalendly = vi.fn(() => (
+    <p>Synthetic private Calendly settings</p>
+  ));
+  const view = render(
+    <ClinicWorkspace
+      language="en"
+      clinics={[{ ...clinic, role: "receptionist", isOwner: true }]}
+      create={vi.fn()}
+      onCreated={vi.fn()}
+      renderCalendly={renderCalendly}
+      calendlyReturnClinicId={1}
+    />,
+  );
+  expect(screen.queryByText("Your Calendly connection")).toBeNull();
+  expect(renderCalendly).not.toHaveBeenCalled();
+  view.rerender(
+    <ClinicWorkspace
+      language="en"
+      clinics={[clinic]}
+      create={vi.fn()}
+      onCreated={vi.fn()}
+      renderCalendly={renderCalendly}
+      calendlyReturnClinicId={1}
+    />,
+  );
+  expect(
+    await screen.findByText("Synthetic private Calendly settings"),
+  ).toBeInTheDocument();
+});

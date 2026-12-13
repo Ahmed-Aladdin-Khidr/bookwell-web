@@ -24,6 +24,7 @@ const copy = {
     directory: "Public clinic profile",
     appointments: "Clinic appointments",
     queue: "Live clinic desk",
+    calendly: "Your Calendly connection",
     availability: "Appointment times",
     practitioner: "Practitioner",
     receptionist: "Receptionist",
@@ -45,6 +46,7 @@ const copy = {
     directory: "الملف العام للعيادة",
     appointments: "مواعيد العيادة",
     queue: "مكتب العيادة المباشر",
+    calendly: "ربط حسابك في Calendly",
     availability: "أوقات المواعيد",
     practitioner: "ممارس صحي",
     receptionist: "موظف الاستقبال",
@@ -61,12 +63,16 @@ export function ClinicWorkspace({
   renderAvailability,
   renderAppointments,
   renderQueue,
+  renderCalendly,
+  calendlyReturnClinicId,
 }: {
   renderTeam?: (clinicId: number) => ReactNode;
   renderDirectory?: (clinic: ClinicMembership) => ReactNode;
   renderAvailability?: (clinic: ClinicMembership) => ReactNode;
   renderAppointments?: (clinic: ClinicMembership) => ReactNode;
   renderQueue?: (clinic: ClinicMembership) => ReactNode;
+  renderCalendly?: (clinic: ClinicMembership) => ReactNode;
+  calendlyReturnClinicId?: number | null;
   language: Language;
   clinics: ClinicMembership[];
   create: (
@@ -139,6 +145,14 @@ export function ClinicWorkspace({
                     <summary>{t.queue}</summary>
                     <LazyClinicSection render={() => renderQueue(clinic)} />
                   </details>
+                )}
+              {["practitioner", "dentist"].includes(clinic.role) &&
+                renderCalendly && (
+                  <CalendlySection
+                    title={t.calendly}
+                    initiallyOpen={calendlyReturnClinicId === clinic.clinicId}
+                    render={() => renderCalendly(clinic)}
+                  />
                 )}
               {clinic.isOwner && renderTeam && (
                 <details>
@@ -261,4 +275,25 @@ function LazyClinicSection({ render }: { render: () => ReactNode }) {
     return () => parent.removeEventListener("toggle", update);
   }, []);
   return <div ref={element}>{opened ? render() : null}</div>;
+}
+
+function CalendlySection({
+  title,
+  initiallyOpen,
+  render,
+}: {
+  title: string;
+  initiallyOpen: boolean;
+  render: () => ReactNode;
+}) {
+  const [open, setOpen] = useState(initiallyOpen);
+  return (
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>{title}</summary>
+      <LazyClinicSection render={render} />
+    </details>
+  );
 }
