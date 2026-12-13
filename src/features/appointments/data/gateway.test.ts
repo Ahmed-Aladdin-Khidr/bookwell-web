@@ -53,7 +53,7 @@ it("uses no bearer for clinic/slot preview and the expected UID bearer only for 
   ).toBe(true);
   for (const [index, [url, options]] of fetcher.mock.calls.entries()) {
     expect(String(url)).toMatch(
-      /^https:\/\/api\.booking\.aladdinpop\.com\/v1\//,
+      /^https:\/\/api\.bookwell\.aladdinpop\.com\/v1\//,
     );
     expect(options).toMatchObject({
       credentials: "omit",
@@ -119,7 +119,7 @@ it("sends only deliberate presence on the authenticated owned arrival route", as
     RequestInit,
   ];
   expect(url).toBe(
-    "https://api.booking.aladdinpop.com/v1/me/appointments/" +
+    "https://api.bookwell.aladdinpop.com/v1/me/appointments/" +
       appointment.id +
       "/arrival",
   );

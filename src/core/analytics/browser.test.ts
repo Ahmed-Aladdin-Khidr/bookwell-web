@@ -55,7 +55,7 @@ it("delivers telemetry only to the fixed public collector without cookies or aut
     string,
     RequestInit,
   ];
-  expect(url).toBe("https://api.booking.aladdinpop.com/v1/events");
+  expect(url).toBe("https://api.bookwell.aladdinpop.com/v1/events");
   expect(options).toMatchObject({
     method: "POST",
     credentials: "omit",

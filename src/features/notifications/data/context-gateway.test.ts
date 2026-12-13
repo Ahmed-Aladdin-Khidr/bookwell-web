@@ -37,7 +37,7 @@ it("reauthorizes patient context without scanning staff records", async () => {
   expect(token).toHaveBeenCalledExactlyOnceWith("expected-user");
   const calls = fetcher.mock.calls as unknown as [string, RequestInit][];
   expect(calls[0][0]).toBe(
-    "https://api.booking.aladdinpop.com/v1/me/appointments/" + appointment.id,
+    "https://api.bookwell.aladdinpop.com/v1/me/appointments/" + appointment.id,
   );
   expect(calls[0][1]).toMatchObject({
     cache: "no-store",

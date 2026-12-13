@@ -30,7 +30,7 @@ it("uses the current UID token and fixed HTTPS destination without cookies or re
     string,
     RequestInit,
   ];
-  expect(url).toBe("https://api.booking.aladdinpop.com/v1/session");
+  expect(url).toBe("https://api.bookwell.aladdinpop.com/v1/session");
   expect(options).toMatchObject({
     method: "POST",
     credentials: "omit",

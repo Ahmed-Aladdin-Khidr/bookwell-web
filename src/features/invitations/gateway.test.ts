@@ -36,8 +36,8 @@ it("bootstraps the account before private preview and sends tokens in POST bodie
     "expected-uid",
   ).preview(token, new AbortController().signal);
   expect(fetcher.mock.calls.map((c) => String(c[0]))).toEqual([
-    "https://api.booking.aladdinpop.com/v1/session",
-    "https://api.booking.aladdinpop.com/v1/invitations/preview",
+    "https://api.bookwell.aladdinpop.com/v1/session",
+    "https://api.bookwell.aladdinpop.com/v1/invitations/preview",
   ]);
   const options = (
     fetcher.mock.calls[1] as unknown as [string, RequestInit]

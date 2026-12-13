@@ -42,7 +42,7 @@ it("binds inbox requests to the current UID, bounds paging and sends explicit re
   expect(new URL(calls[1][0]).searchParams.get("after")).toBe("opaque-cursor");
   expect(new URL(calls[2][0]).searchParams.has("after")).toBe(false);
   expect(calls[3][0]).toBe(
-    "https://api.booking.aladdinpop.com/v1/me/notifications/7/read",
+    "https://api.bookwell.aladdinpop.com/v1/me/notifications/7/read",
   );
   expect(JSON.parse(calls[3][1].body as string)).toEqual({ confirmRead: true });
 });
