@@ -115,8 +115,10 @@ export function WorkspaceGuide({ language }: { language: Language }) {
           }}
         >
           <p className="guide-progress" aria-live="polite">
-            {ar ? "دليل مساحة العمل" : "Workspace guide"} · {(index ?? 0) + 1} /{" "}
-            {steps.length}
+            {ar ? "دليل مساحة العمل" : "Workspace guide"} ·{" "}
+            <bdi dir="ltr">
+              {(index ?? 0) + 1} / {steps.length}
+            </bdi>
           </p>
           <h2 id="guide-title">{ar ? step.ar : step.en}</h2>
           <p>{ar ? step.bodyAr : step.body}</p>
