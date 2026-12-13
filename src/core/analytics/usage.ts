@@ -7,6 +7,8 @@ export type UsageEnvironment = {
   language: () => UsageEvent["language"];
   device: () => UsageEvent["device"];
   mode: () => UsageEvent["mode"];
+  campaign?: () => UsageEvent["campaign"];
+  clearCampaign?: () => void;
 };
 /** Memory-only categorical telemetry; never receives an account or route identifier. */
 export class UsageCollector {
@@ -40,6 +42,7 @@ export class UsageCollector {
     const now = this.now();
     if (!this.session || now - this.lastEvent >= 30 * 60_000)
       this.session = this.uuid();
+    const campaign = this.environment.campaign?.();
     const entry: UsageEvent = {
       id: this.uuid(),
       session: this.session,
@@ -54,6 +57,7 @@ export class UsageCollector {
       device: this.environment.device(),
       language: this.environment.language(),
       mode: this.environment.mode(),
+      ...(campaign ? { campaign } : {}),
       ...(details.action ? { action: details.action } : {}),
       ...(details.step !== undefined ? { step: details.step } : {}),
     };
@@ -94,6 +98,7 @@ export class UsageCollector {
     }
   }
   clear() {
+    this.environment.clearCampaign?.();
     this.privacyEpoch++;
     this.events = [];
     this.session = "";

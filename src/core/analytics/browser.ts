@@ -1,3 +1,4 @@
+import { CampaignAttribution } from "./campaign";
 import { AnalyticsApi } from "@aladdin/bookwell-contract/client";
 import { publicConfiguration } from "../api/configuration";
 import { UsageCollector } from "./usage";
@@ -33,10 +34,13 @@ export function analyticsAllowed() {
     return false;
   }
 }
+const attribution = new CampaignAttribution(() => sessionStorage);
 const api = new AnalyticsApi(publicConfiguration());
 export const usage = new UsageCollector(
   {
     allowed: analyticsAllowed,
+    campaign: () => attribution.current(analyticsAllowed(), location.search),
+    clearCampaign: () => attribution.clear(),
     language: () => (document.documentElement.lang === "ar" ? "ar" : "en"),
     device: () =>
       innerWidth < 600 ? "mobile" : innerWidth < 1024 ? "tablet" : "desktop",
