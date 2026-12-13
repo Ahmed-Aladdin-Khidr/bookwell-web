@@ -77,3 +77,26 @@ it("rejects malformed inbox content and acknowledgements without persisted match
     await expect(api.read(7, signal)).rejects.toThrow();
   }
 });
+
+for (const kind of ["video_requested", "video_admitted"] as const) {
+  it(`accepts typed ${kind} through the generated private inbox client`, async () => {
+    const notification = { ...item, kind };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ ...page, notifications: [notification] }),
+          ),
+      ),
+    );
+    const api = notificationGateway(
+      { accessToken: async () => "synthetic-token" } as unknown as AuthGateway,
+      "user",
+    );
+    expect(
+      (await api.load(1, false, new AbortController().signal)).notifications[0]
+        .kind,
+    ).toBe(kind);
+  });
+}

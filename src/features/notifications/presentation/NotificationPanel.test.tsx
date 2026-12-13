@@ -197,3 +197,67 @@ it("notification telemetry stays categorical and opt-out suppresses pending read
   await usage.flush();
   expect(sent.mock.calls.length).toBe(before);
 });
+
+for (const language of ["en", "ar"] as const) {
+  for (const [kind, en, ar] of [
+    [
+      "video_requested",
+      "A patient requested a video consultation",
+      "طلب مريض استشارة فيديو",
+    ],
+    [
+      "video_admitted",
+      "You can join your video consultation",
+      "يمكنك الانضمام إلى استشارة الفيديو",
+    ],
+  ] as const) {
+    it(`renders ${kind} in ${language} without treating delivery as a read or media consent`, async () => {
+      const client = gateway();
+      client.load = async () => ({
+        ...page,
+        notifications: [{ ...item, kind }],
+      });
+      const read = vi
+        .spyOn(client, "read")
+        .mockResolvedValue({ ...item, kind, readAt: 1800000000100 });
+      render(
+        <NotificationPanel
+          profileClient={profiles}
+          auth={auth}
+          uid="user"
+          language={language}
+          client={client}
+        />,
+      );
+      await screen.findByText(language === "ar" ? ar : en);
+      expect(read).not.toHaveBeenCalled();
+      expect(
+        screen.queryByRole("button", {
+          name: /join consultation|انضم إلى الاستشارة/i,
+        }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", {
+          name:
+            language === "ar"
+              ? "عرض الموعد الحالي"
+              : "View current appointment",
+        }),
+      ).toBeVisible();
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: language === "ar" ? "تحديد كمقروء" : "Mark as read",
+        }),
+      );
+      await screen.findByText(
+        language === "ar"
+          ? "تم تحديد التحديث كمقروء."
+          : "Update marked as read.",
+      );
+      expect(read).toHaveBeenCalledExactlyOnceWith(
+        item.id,
+        expect.any(AbortSignal),
+      );
+    });
+  }
+}
