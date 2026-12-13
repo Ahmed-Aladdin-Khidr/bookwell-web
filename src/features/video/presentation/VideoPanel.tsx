@@ -377,10 +377,19 @@ function VideoRoom({
             className="secondary"
             aria-pressed={muted}
             onClick={() => {
-              state.local
-                ?.getAudioTracks()
-                .forEach((track) => (track.enabled = muted));
-              setMuted(!muted);
+              const finish = startUsageAction(
+                "video",
+                muted ? "unmute_microphone" : "mute_microphone",
+              );
+              try {
+                state.local
+                  ?.getAudioTracks()
+                  .forEach((track) => (track.enabled = muted));
+                setMuted(!muted);
+                finish("success");
+              } catch {
+                finish("unknown");
+              }
             }}
           >
             {muted ? t.unmute : t.mute}
@@ -391,10 +400,19 @@ function VideoRoom({
               className="secondary"
               aria-pressed={paused}
               onClick={() => {
-                state.local
-                  ?.getVideoTracks()
-                  .forEach((track) => (track.enabled = paused));
-                setPaused(!paused);
+                const finish = startUsageAction(
+                  "video",
+                  paused ? "resume_camera" : "pause_camera",
+                );
+                try {
+                  state.local
+                    ?.getVideoTracks()
+                    .forEach((track) => (track.enabled = paused));
+                  setPaused(!paused);
+                  finish("success");
+                } catch {
+                  finish("unknown");
+                }
               }}
             >
               {paused ? t.resumeCamera : t.pauseCamera}
