@@ -1,3 +1,4 @@
+import { registerAppWorker } from "./features/install/register-worker";
 import { consumeBooking } from "./features/appointments/intent";
 import { abandonUsageActions, recordUsage } from "./core/analytics/actions";
 import { installUsageLifecycle } from "./core/analytics/browser";
@@ -31,4 +32,12 @@ createRoot(document.getElementById("root")!).render(
       </Suspense>
     )}
   </StrictMode>,
+);
+
+window.addEventListener(
+  "load",
+  () => {
+    void registerAppWorker();
+  },
+  { once: true },
 );

@@ -1,0 +1,28 @@
+{
+  "id": "/app/",
+  "name": "Bookwell \u00b7 Your clinic, in sync",
+  "short_name": "Bookwell",
+  "description": "Appointments and clinic visits, calmly coordinated.",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6faf8",
+  "theme_color": "#176b64",
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/app/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

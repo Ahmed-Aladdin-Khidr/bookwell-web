@@ -54,6 +54,20 @@ try {
       throw Error("Owned Pages runtime did not become ready: " + logs);
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
+  const appHtml=await (await fetch(origin+'/app/')).text();
+  const manifestHref=/rel="manifest" href="([^"]+)"/.exec(appHtml)?.[1];
+  assert.ok(manifestHref,'App manifest must be linked from built HTML');
+  const manifestResponse=await fetch(origin+manifestHref);
+  assert.match(manifestResponse.headers.get('content-type')||'',/json|manifest/);
+  const manifest=await manifestResponse.json();
+  assert.equal(manifest.id,'/app/');assert.equal(manifest.start_url,'/app/');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');
+  for(const size of [192,512]){
+    const icon=manifest.icons.find(item=>item.sizes===`${size}x${size}`);assert.ok(icon);
+    const response=await fetch(origin+icon.src);assert.equal(response.status,200);
+    const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
+  }
+  const sw=await fetch(origin+'/service-worker.js');assert.equal(sw.status,200);assert.match(sw.headers.get('content-type')||'',/javascript/);assert.equal(sw.headers.get('service-worker-allowed'),'/');assert.match(sw.headers.get('cache-control')||'',/no-store/);
+  const offline=await fetch(origin+'/offline.html');assert.equal(offline.status,200);assert.ok((await offline.text()).includes('data-bookwell-public-offline="1"'));
   for (const path of [
     "/app/",
     "/app/clinics/",
@@ -108,6 +122,7 @@ try {
     "bookwell.svg",
     "favicon.svg",
     "icon-512.png",
+    "icon-192.png",
     "apple-touch-icon.png",
     "manifest.json",
   ]) {

@@ -1,3 +1,4 @@
+import { InstallGuide } from "../install/InstallGuide";
 import { WorkspaceGuide } from "../guide/WorkspaceGuide";
 import {
   NotificationProvider,
@@ -595,6 +596,7 @@ export function AuthScreen({
             {t.privacy}
           </a>
           <UsagePreferences language={language} />
+          <InstallGuide language={language} />
         </footer>
       </div>
     </NotificationProvider>
