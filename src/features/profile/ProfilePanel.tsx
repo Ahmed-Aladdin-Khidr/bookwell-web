@@ -1,3 +1,8 @@
+const VideoPanel = lazy(() =>
+  import("../video/presentation/VideoPanel").then((module) => ({
+    default: module.VideoPanel,
+  })),
+);
 const StaffQueuePanel = lazy(() =>
   import("../queue/presentation/StaffQueuePanel").then((module) => ({
     default: module.StaffQueuePanel,
@@ -159,6 +164,22 @@ export function ProfilePanel({
               clinic={clinic}
               language={language}
               client={reception}
+              renderVideo={(record, onFinished, onAccessDenied) => (
+                <Suspense fallback={<p role="status">{t.loading}</p>}>
+                  <VideoPanel
+                    auth={auth}
+                    uid={uid}
+                    target={{
+                      role: "clinician",
+                      clinicId: clinic.clinicId,
+                      appointmentId: record.appointment.id,
+                    }}
+                    language={language}
+                    onFinished={onFinished}
+                    onAccessDenied={onAccessDenied}
+                  />
+                </Suspense>
+              )}
             />
           </Suspense>
         )}

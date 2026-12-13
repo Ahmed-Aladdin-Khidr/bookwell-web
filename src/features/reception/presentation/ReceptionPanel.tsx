@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { videoCopy } from "../../video/presentation/messages";
 import { appointmentActionOutcome } from "../../appointments/domain/action-outcome";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -34,10 +36,16 @@ export function ReceptionPanel({
   clinic,
   language,
   client,
+  renderVideo,
 }: {
   clinic: ClinicMembership;
   language: Language;
   client: ReceptionGateway;
+  renderVideo?: (
+    record: StaffAppointment,
+    onFinished: (status: "completed" | "cancelled") => void,
+    onAccessDenied: () => void,
+  ) => ReactNode;
 }) {
   const t = receptionCopy[language],
     status = appointmentCopy[language],
@@ -45,6 +53,7 @@ export function ReceptionPanel({
       clinic.isOwner ||
       ["practitioner", "dentist", "receptionist"].includes(clinic.role),
     canConfirm = clinic.isOwner || clinic.role === "receptionist";
+  const [videoId, setVideoId] = useState<string | null>(null);
   const [day, setDay] = useState(() => {
       try {
         return clinicToday(clinic.timezone);
@@ -313,6 +322,45 @@ export function ReceptionPanel({
                 </bdi>
                 {item.patient.phone && <bdi>{item.patient.phone}</bdi>}
               </div>
+              {renderVideo &&
+                appointment.kind === "video" &&
+                item.canManageConsultation && (
+                  <>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-expanded={videoId === appointment.id}
+                      onClick={() =>
+                        setVideoId((current) =>
+                          current === appointment.id ? null : appointment.id,
+                        )
+                      }
+                    >
+                      {videoId === appointment.id
+                        ? videoCopy[language].close
+                        : videoCopy[language].title}
+                    </button>
+                    {videoId === appointment.id &&
+                      renderVideo(
+                        item,
+                        (status) =>
+                          setItems((rows) =>
+                            rows.map((row) =>
+                              row.appointment.id === appointment.id
+                                ? {
+                                    ...row,
+                                    appointment: { ...row.appointment, status },
+                                  }
+                                : row,
+                            ),
+                          ),
+                        () => {
+                          setItems([]);
+                          setFailure("denied");
+                        },
+                      )}
+                  </>
+                )}
               {appointment.arrivalRequestedAt != null &&
                 appointment.status === "scheduled" && <p>{t.arrival}</p>}
               {!appointment.practitionerAvailable &&

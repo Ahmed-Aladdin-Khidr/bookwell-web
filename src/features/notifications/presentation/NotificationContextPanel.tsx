@@ -1,3 +1,8 @@
+const VideoPanel = lazy(() =>
+  import("../../video/presentation/VideoPanel").then((module) => ({
+    default: module.VideoPanel,
+  })),
+);
 import {
   lazy,
   Suspense,
@@ -142,6 +147,42 @@ export function NotificationContextPanel({
               </LazyDetails>
             </details>
           )}
+          {a.kind === "video" &&
+            (state.data?.view === "patient" ||
+              (state.data?.view === "staff" &&
+                state.data.record.canManageConsultation)) && (
+              <details className="public-availability">
+                <summary>
+                  {ar ? "استشارة بالفيديو" : "Video consultation"}
+                </summary>
+                <LazyDetails>
+                  {() => (
+                    <Suspense
+                      fallback={
+                        <p role="status">{ar ? "جارٍ التحميل…" : "Loading…"}</p>
+                      }
+                    >
+                      <VideoPanel
+                        auth={auth}
+                        uid={uid}
+                        target={
+                          state.data?.view === "staff"
+                            ? {
+                                role: "clinician",
+                                clinicId: a.clinic.clinicId,
+                                appointmentId: a.id,
+                              }
+                            : { role: "patient", appointmentId: a.id }
+                        }
+                        language={language}
+                        onAccessDenied={state.blockAccess}
+                        onFinished={state.refresh}
+                      />
+                    </Suspense>
+                  )}
+                </LazyDetails>
+              </details>
+            )}
           {staffClinic && (
             <details className="public-availability">
               <summary>

@@ -1,3 +1,9 @@
+import { videoCopy } from "../../video/presentation/messages";
+const VideoPanel = lazy(() =>
+  import("../../video/presentation/VideoPanel").then((module) => ({
+    default: module.VideoPanel,
+  })),
+);
 import { appointmentActionOutcome } from "../domain/action-outcome";
 import { canRequestArrival } from "../domain/arrival";
 import { accountGateway, type AccountGateway } from "../../../core/api/account";
@@ -55,6 +61,7 @@ export function AppointmentsPanel({
       | null
     >(null);
   const [queueId, setQueueId] = useState<string | null>(null);
+  const [videoId, setVideoId] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null),
     lock = useRef(false);
   useUsageScreen("appointment");
@@ -69,6 +76,7 @@ export function AppointmentsPanel({
     setConfirm(null);
     setArrivalConfirm(null);
     setQueueId(null);
+    setVideoId(null);
     setNotice(null);
     void profileClient
       .load(controller.signal)
@@ -307,6 +315,52 @@ export function AppointmentsPanel({
                                       snapshot.practitionerAvailable,
                                   }
                                 : row,
+                            ),
+                          )
+                        }
+                      />
+                    </Suspense>
+                  )}
+                </>
+              )}
+            {item.kind === "video" &&
+              ["scheduled", "in_consultation", "completed"].includes(
+                item.status,
+              ) && (
+                <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-expanded={videoId === item.id}
+                    onClick={() =>
+                      setVideoId((current) =>
+                        current === item.id ? null : item.id,
+                      )
+                    }
+                  >
+                    {videoId === item.id
+                      ? videoCopy[language].close
+                      : videoCopy[language].title}
+                  </button>
+                  {videoId === item.id && (
+                    <Suspense
+                      fallback={
+                        <p role="status">{videoCopy[language].loading}</p>
+                      }
+                    >
+                      <VideoPanel
+                        auth={auth}
+                        uid={uid}
+                        target={{ role: "patient", appointmentId: item.id }}
+                        language={language}
+                        onAccessDenied={() => {
+                          setItems([]);
+                          setFailed(true);
+                        }}
+                        onFinished={(status) =>
+                          setItems((rows) =>
+                            rows.map((row) =>
+                              row.id === item.id ? { ...row, status } : row,
                             ),
                           )
                         }

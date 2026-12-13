@@ -1,0 +1,9 @@
+# React scheduled video
+
+The independent React client uses SDK0.12's private gateway. Patient appointment cards, assigned-clinician records and notification details mount the video room only when opened. Opening and admission do not acquire camera/microphone access. Explicit audio/camera Join starts one ephemeral peer; request/admit/end require separate confirmation. EN/AR status, consent, error, media/autoplay fallback and mute/pause controls are included.
+
+Identity changes and permission loss clear private room state. Leaving or hiding a joined room stops local tracks immediately and requests server end; backend expiry remains the fallback when network delivery fails. Terminal session/epoch changes stop the peer. Signal acknowledgements are retried with the same client message identity. Session/signaling polling is bounded, canceled during transitions and stopped after terminal state. Reauthorization and connection watchdogs stop media rather than retaining an unverified call indefinitely. No SDP, ICE, contacts, tokens or appointment identifiers enter analytics or offline storage.
+
+The gateway treats only the explicit authorized `video_not_requested` response as an empty room. Generic404s remain denials. Administrative ownership is not clinical authority; staff entry visibility follows current server-projected capability. That projection and authorized-empty distinction are delivered by backend PR24.
+
+Verification: gateway, peer and room lifecycle tests; panel interaction tests; full React tests/types/build/brand/format and actual Pages runtime checks. Browser two-peer/media/mobile/RTL/accessibility and delivery-bound analytics acceptance remain required before merging this feature. Unit media factories are synthetic; they do not prove physical devices, real Firebase sign-in or cross-network reliability. No relay provider/billing or public-release cutover is included.
