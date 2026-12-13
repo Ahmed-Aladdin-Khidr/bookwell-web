@@ -1,3 +1,12 @@
+import {
+  readCalendlyReturn,
+  clearCalendlyReturn,
+} from "../calendly/data/return-context";
+const CalendlyPanel = lazy(() =>
+  import("../calendly/presentation/CalendlyPanel").then((module) => ({
+    default: module.CalendlyPanel,
+  })),
+);
 const VideoPanel = lazy(() =>
   import("../video/presentation/VideoPanel").then((module) => ({
     default: module.VideoPanel,
@@ -87,6 +96,9 @@ export function ProfilePanel({
   );
   const team = useMemo(() => staffGateway(auth, uid), [auth, uid]);
   const reception = useMemo(() => receptionGateway(auth, uid), [auth, uid]);
+  const [calendlyReturnClinicId, setCalendlyReturnClinicId] = useState<
+    number | null
+  >(null);
   const [clinics, setClinics] = useState<ClinicMembership[]>([]);
   const [profile, setProfile] = useState<User | null>(null),
     [failed, setFailed] = useState(false),
@@ -113,6 +125,14 @@ export function ProfilePanel({
         if (!controller.signal.aborted) {
           setProfile(account.user);
           setClinics(account.clinics);
+          const target = readCalendlyReturn(uid);
+          const allowed = account.clinics.some(
+            (clinic) =>
+              clinic.clinicId === target &&
+              ["practitioner", "dentist"].includes(clinic.role),
+          );
+          setCalendlyReturnClinicId(allowed ? target : null);
+          if (target && !allowed) clearCalendlyReturn();
         }
       })
       .catch(() => {
@@ -146,7 +166,18 @@ export function ProfilePanel({
       <ClinicWorkspace
         language={language}
         clinics={clinics}
+        calendlyReturnClinicId={calendlyReturnClinicId}
         create={client.createClinic}
+        renderCalendly={(clinic) => (
+          <Suspense fallback={<p role="status">{t.loading}</p>}>
+            <CalendlyPanel
+              auth={auth}
+              uid={uid}
+              clinicId={clinic.clinicId}
+              language={language}
+            />
+          </Suspense>
+        )}
         renderQueue={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
             <StaffQueuePanel

@@ -11,7 +11,20 @@ export function privateConfiguration(auth: AuthGateway, uid: string) {
     fetchApi: trustedFetch,
   });
 }
-const trustedFetch: typeof fetch = async (input, init) => {
+export function calendlyConfiguration(auth: AuthGateway, uid: string) {
+  return new Configuration({
+    basePath,
+    accessToken: () => auth.accessToken(uid),
+    fetchApi: (input, init) => guardedFetch(input, init, true),
+  });
+}
+const trustedFetch: typeof fetch = (input, init) =>
+  guardedFetch(input, init, false);
+const guardedFetch = async (
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  calendly: boolean,
+): Promise<Response> => {
   const url = new URL(String(input));
   if (
     url.origin !== "https://api.booking.aladdinpop.com" ||
@@ -20,9 +33,21 @@ const trustedFetch: typeof fetch = async (input, init) => {
     url.password
   )
     throw new Error("invalid_api_destination");
+  const credentialed = calendly && init?.credentials === "include";
+  if (
+    credentialed &&
+    !(
+      init?.method === "POST" &&
+      /^\/v1\/clinics\/[1-9][0-9]{0,15}\/integrations\/calendly\/(?:authorize|complete)$/.test(
+        url.pathname,
+      ) &&
+      !url.search
+    )
+  )
+    throw Error("invalid_credential_destination");
   return fetch(input, {
     ...init,
-    credentials: "omit",
+    credentials: credentialed ? "include" : "omit",
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.any([
