@@ -1,3 +1,4 @@
+import { WorkspaceGuide } from "../guide/WorkspaceGuide";
 import {
   NotificationProvider,
   NotificationNavButton,
@@ -193,7 +194,11 @@ export function AuthScreen({
                     {language === "ar" ? "مساحة العمل" : "Workspace"}
                   </a>
                 )}
-                <a className="browse-link" href={appPath(language, "clinics/")}>
+                <a
+                  data-guide="clinics"
+                  className="browse-link"
+                  href={appPath(language, "clinics/")}
+                >
                   {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
                 </a>
                 {!platformRequested &&
@@ -203,6 +208,7 @@ export function AuthScreen({
                       type="button"
                       className="secondary"
                       aria-expanded={settingsOpen}
+                      data-guide="account"
                       aria-controls="account-settings"
                       onClick={() => {
                         setSection("workspace");
@@ -219,6 +225,7 @@ export function AuthScreen({
                       <button
                         className="secondary"
                         type="button"
+                        data-guide="appointments"
                         aria-pressed={section === "appointments"}
                         onClick={() => {
                           setSettingsOpen(false);
@@ -228,14 +235,16 @@ export function AuthScreen({
                         {appointmentCopy[language].title}
                       </button>
                       {identity.verified && (
-                        <NotificationNavButton
-                          language={language}
-                          selected={section === "notifications"}
-                          onClick={() => {
-                            setSettingsOpen(false);
-                            setSection("notifications");
-                          }}
-                        />
+                        <span data-guide="notifications">
+                          <NotificationNavButton
+                            language={language}
+                            selected={section === "notifications"}
+                            onClick={() => {
+                              setSettingsOpen(false);
+                              setSection("notifications");
+                            }}
+                          />
+                        </span>
                       )}
                       {(section === "appointments" ||
                         section === "notifications") && (
@@ -248,6 +257,11 @@ export function AuthScreen({
                         </button>
                       )}
                     </>
+                  )}
+                {!platformRequested &&
+                  !booking &&
+                  !(invitation && "token" in invitation) && (
+                    <WorkspaceGuide key={identity.uid} language={language} />
                   )}
               </nav>
             </div>
