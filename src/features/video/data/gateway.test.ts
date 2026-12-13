@@ -39,10 +39,10 @@ it("binds patient operations to the selected identity and sends explicit request
   await client.session(id, signal);
   await client.end(id, epoch, signal);
   expect(calls.map((call) => call.url)).toEqual([
-    `https://api.booking.aladdinpop.com/v1/me/appointments/${id}/video`,
-    `https://api.booking.aladdinpop.com/v1/me/appointments/${id}/video`,
-    `https://api.booking.aladdinpop.com/v1/video/${id}`,
-    `https://api.booking.aladdinpop.com/v1/video/${id}/end`,
+    `https://api.bookwell.aladdinpop.com/v1/me/appointments/${id}/video`,
+    `https://api.bookwell.aladdinpop.com/v1/me/appointments/${id}/video`,
+    `https://api.bookwell.aladdinpop.com/v1/video/${id}`,
+    `https://api.bookwell.aladdinpop.com/v1/video/${id}/end`,
   ]);
   expect(JSON.parse(calls[1].init.body as string)).toEqual({
     confirmRequest: true,
@@ -95,7 +95,7 @@ it("clinician admission uses the assigned appointment route and verifies epoch r
   const admitted = await client.admit(epoch, "synthetic-admit-1", signal);
   expect(admitted.epoch).toBe(admittedEpoch);
   expect(calls[1].url).toBe(
-    `https://api.booking.aladdinpop.com/v1/clinics/7/appointments/${id}/video/admit`,
+    `https://api.bookwell.aladdinpop.com/v1/clinics/7/appointments/${id}/video/admit`,
   );
   expect(JSON.parse(calls[1].init.body as string)).toEqual({
     confirmAdmission: true,

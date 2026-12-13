@@ -49,7 +49,7 @@ it("uses the expected UID token and sends only explicit presence on the private 
     RequestInit,
   ];
   expect(url).toBe(
-    "https://api.booking.aladdinpop.com/v1/clinics/7/appointments/" +
+    "https://api.bookwell.aladdinpop.com/v1/clinics/7/appointments/" +
       appointment.id +
       "/check-in",
   );

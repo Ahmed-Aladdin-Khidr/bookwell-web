@@ -18,7 +18,9 @@ it("uses a fresh identity-bound bearer and fixed private transport for publicati
     string,
     RequestInit,
   ];
-  expect(url).toBe("https://api.booking.aladdinpop.com/v1/clinics/7/directory");
+  expect(url).toBe(
+    "https://api.bookwell.aladdinpop.com/v1/clinics/7/directory",
+  );
   expect(options).toMatchObject({
     method: "PATCH",
     credentials: "omit",

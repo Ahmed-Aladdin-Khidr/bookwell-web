@@ -36,7 +36,7 @@ it("sends email-bound invitation data only to the fixed API using the current id
     RequestInit,
   ];
   expect(url).toBe(
-    "https://api.booking.aladdinpop.com/v1/clinics/12/invitations",
+    "https://api.bookwell.aladdinpop.com/v1/clinics/12/invitations",
   );
   expect(options).toMatchObject({
     method: "POST",

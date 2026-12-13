@@ -1,6 +1,6 @@
 import { Configuration } from "@aladdin/bookwell-contract/client";
 import type { AuthGateway } from "../auth/gateway";
-const basePath = "https://api.booking.aladdinpop.com/v1";
+const basePath = "https://api.bookwell.aladdinpop.com/v1";
 export function publicConfiguration() {
   return new Configuration({ basePath, fetchApi: trustedFetch });
 }
@@ -27,7 +27,7 @@ const guardedFetch = async (
 ): Promise<Response> => {
   const url = new URL(String(input));
   if (
-    url.origin !== "https://api.booking.aladdinpop.com" ||
+    url.origin !== "https://api.bookwell.aladdinpop.com" ||
     !url.pathname.startsWith("/v1/") ||
     url.username ||
     url.password

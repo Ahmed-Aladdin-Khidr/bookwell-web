@@ -88,13 +88,13 @@ it("refuses credentialed requests to every other route before network delivery",
   vi.stubGlobal("fetch", fetcher);
   const request = calendlyConfiguration(auth, "user").fetchApi!;
   for (const [url, method] of [
-    ["https://api.booking.aladdinpop.com/v1/me", "POST"],
+    ["https://api.bookwell.aladdinpop.com/v1/me", "POST"],
     [
-      "https://api.booking.aladdinpop.com/v1/clinics/1/integrations/calendly/authorize?extra=1",
+      "https://api.bookwell.aladdinpop.com/v1/clinics/1/integrations/calendly/authorize?extra=1",
       "POST",
     ],
     [
-      "https://api.booking.aladdinpop.com/v1/clinics/1/integrations/calendly/authorize",
+      "https://api.bookwell.aladdinpop.com/v1/clinics/1/integrations/calendly/authorize",
       "GET",
     ],
     [
@@ -114,7 +114,7 @@ it("ordinary private requests always omit cookies even if caller asks for inclus
   );
   vi.stubGlobal("fetch", fetcher);
   await privateConfiguration(auth, "user").fetchApi!(
-    "https://api.booking.aladdinpop.com/v1/me",
+    "https://api.bookwell.aladdinpop.com/v1/me",
     { credentials: "include" },
   );
   expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: "omit" });

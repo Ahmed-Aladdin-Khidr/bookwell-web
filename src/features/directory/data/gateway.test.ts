@@ -15,7 +15,7 @@ it("makes anonymous fixed-origin public requests without credentials or redirect
     string,
     RequestInit,
   ];
-  expect(new URL(url).origin).toBe("https://api.booking.aladdinpop.com");
+  expect(new URL(url).origin).toBe("https://api.bookwell.aladdinpop.com");
   expect(new URL(url).pathname).toBe("/v1/directory");
   expect(new URL(url).searchParams.get("limit")).toBe("12");
   expect(new Headers(options.headers).has("authorization")).toBe(false);
