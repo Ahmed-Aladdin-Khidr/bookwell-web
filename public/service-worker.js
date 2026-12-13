@@ -28,3 +28,27 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>await caches.match(url.pathname,{cacheName:CACHE})||fetch(request))());
  }
 });
+
+// Push content is a fixed generic message. Provider payloads never supply destination URLs.
+self.addEventListener('push',event=>event.waitUntil((async()=>{
+ const english='You have an update in Bookwell. Open the app to view details.';
+ const arabic='لديك تحديث في Bookwell. افتح التطبيق للاطلاع على التفاصيل.';
+ let body=english;
+ try{if(event.data&&event.data.text().length<=2048){const value=event.data.json();if(value.body===arabic)body=arabic;}}catch{}
+ await self.registration.showNotification('Bookwell',{body,icon:'/app/brand/icon-192.png',badge:'/app/brand/icon-192.png',tag:'bookwell-update',data:{screen:'notifications'}});
+})()));
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();event.waitUntil((async()=>{
+  const target=new URL('/app/#notifications',self.location.origin).href;
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows){const url=new URL(client.url);if(url.origin===self.location.origin){const navigated=await client.navigate(target);await(navigated??client).focus();return;}}
+  await self.clients.openWindow(target);
+ })());
+});
+
+// Explicit push opt-in may activate this compatible, network-only worker without reloading forms.
+self.addEventListener('message',event=>{
+ if(event.origin!==self.location.origin)return;
+ if(event.data?.type==='bookwell-push-capability')event.ports?.[0]?.postMessage({type:'bookwell-push-capability',version:1});
+ if(event.data?.type==='bookwell-activate-for-push')event.waitUntil(self.skipWaiting());
+});

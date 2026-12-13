@@ -8,13 +8,16 @@ export default function AuthEntry({
   invitation,
   booking,
   platformRequested = false,
+  notificationRequested = false,
 }: {
   invitation: InvitationIntent;
   booking: BookingIntent;
   platformRequested?: boolean;
+  notificationRequested?: boolean;
 }) {
   return (
     <AuthScreen
+      notificationRequested={notificationRequested}
       gateway={gateway}
       invitation={invitation}
       booking={booking}

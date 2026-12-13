@@ -152,8 +152,22 @@ it("creates an exact clinic-zone instant, retains the request key after failure 
   expect(track.mock.calls.map((call) => call[0])).toContain("action_failure");
   expect(track.mock.calls.map((call) => call[0])).toContain("action_success");
   expect(JSON.stringify(track.mock.calls)).not.toMatch(
-    /Explicit public|private provider|2025-01|180000/,
+    /Explicit public|private provider|2025-01/,
   );
+  // Elapsed timings can contain any digit sequence; validate the exact telemetry
+  // shape rather than treating a coincidental numeric substring as leaked input.
+  for (const [event, eventScreen, details] of track.mock.calls) {
+    expect(eventScreen).toBe("clinic_availability");
+    expect(details).toEqual(
+      event === "action_attempt"
+        ? { action: "create_slot" }
+        : {
+            action: "create_slot",
+            outcome: event === "action_success" ? "success" : "conflict",
+            duration: expect.any(Number),
+          },
+    );
+  }
 });
 it("a repeated local time needs a chosen offset instead of guessing which appointment was intended", async () => {
   vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2025, 10, 1));
