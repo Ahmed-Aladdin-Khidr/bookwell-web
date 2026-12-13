@@ -10,7 +10,10 @@ export function blockingFindings(sarif){
    else if(reference?.guid||reference?.name){const matches=components.filter(item=>item&&(reference.guid?item.guid===reference.guid:item.name===reference.name));if(matches.length!==1)throw Error('security_component_required');component=matches[0];}
    if(!component)throw Error('security_component_required');const rules=component.rules||[],index=descriptor?.index??result.ruleIndex;
    const rule=index===undefined?rules.find(rule=>rule.id===result.ruleId):rules[index];if(!rule||rule.id!==result.ruleId)throw Error('security_rule_metadata_required');const score=Number(rule.properties?.['security-severity']);
-   if((Number.isFinite(score)&&score>=7)||result.level==='error')findings.push({rule:result.ruleId,level:result.level||'warning',score:Number.isFinite(score)?score:null});
+   if((Number.isFinite(score)&&score>=7)||result.level==='error'){
+    const location=result.locations?.[0]?.physicalLocation,uri=location?.artifactLocation?.uri,line=location?.region?.startLine;
+    findings.push({rule:result.ruleId,level:result.level||'warning',score:Number.isFinite(score)?score:null,...(typeof uri==='string'&&/^[A-Za-z0-9_./@ -]{1,300}$/.test(uri)?{file:uri}:{}),...(Number.isSafeInteger(line)&&line>0?{line}:{})});
+   }
   }
  }
  return findings;
