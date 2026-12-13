@@ -3,6 +3,8 @@ import { publicConfiguration } from "../api/configuration";
 import { UsageCollector } from "./usage";
 let storageFailureOptOut = false;
 export const analyticsOptOutKey = "bookwell.analytics.optOut";
+export const analyticsConsentKey = "bookwell.analytics.consent.v1";
+const consentLifetime = 180 * 24 * 60 * 60 * 1000;
 export function privacySignalDetected() {
   if (typeof window === "undefined") return true;
   return (
@@ -15,7 +17,18 @@ export function privacySignalDetected() {
 export function analyticsAllowed() {
   if (storageFailureOptOut || privacySignalDetected()) return false;
   try {
-    return localStorage.getItem(analyticsOptOutKey) !== "1";
+    if (localStorage.getItem(analyticsOptOutKey) === "1") return false;
+    const record = JSON.parse(
+      localStorage.getItem(analyticsConsentKey) || "null",
+    );
+    return (
+      record?.version === 1 &&
+      record.accepted === true &&
+      Object.keys(record).sort().join(",") === "accepted,at,version" &&
+      Number.isSafeInteger(record.at) &&
+      record.at <= Date.now() &&
+      record.at > Date.now() - consentLifetime
+    );
   } catch {
     return false;
   }
@@ -47,7 +60,13 @@ export function installUsageLifecycle(
     void usage.flush();
   };
   const preferences = (event: StorageEvent) => {
-    if (event.key === analyticsOptOutKey && !analyticsAllowed()) usage.clear();
+    if (
+      (event.key === analyticsOptOutKey ||
+        event.key === analyticsConsentKey ||
+        event.key === null) &&
+      !analyticsAllowed()
+    )
+      usage.clear();
   };
   document.addEventListener("visibilitychange", hidden);
   window.addEventListener("pagehide", flush);
@@ -67,7 +86,13 @@ export function installUsageLifecycle(
 
 export function setAnalyticsPreference(enabled: boolean) {
   try {
-    localStorage.setItem(analyticsOptOutKey, enabled ? "0" : "1");
+    // Block first so a partial write cannot accidentally grant consent.
+    localStorage.setItem(analyticsOptOutKey, "1");
+    localStorage.setItem(
+      analyticsConsentKey,
+      JSON.stringify({ version: 1, accepted: enabled, at: Date.now() }),
+    );
+    if (enabled) localStorage.setItem(analyticsOptOutKey, "0");
     storageFailureOptOut = false;
     if (!enabled) usage.clear();
   } catch (error) {

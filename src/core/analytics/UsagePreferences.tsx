@@ -39,8 +39,8 @@ export function UsagePreferences({ language }: { language: Language }) {
       </label>
       <p>
         {ar
-          ? "نقيس الشاشات والإجراءات لتحسين Bookwell. نستبعد تفاصيل النماذج ومعلومات العيادة."
-          : "We measure screens and actions to improve Bookwell. Form details and clinic information are excluded."}
+          ? "إحصاءات الاستخدام اختيارية ومتوقفة حتى توافق. يمكنك تغيير اختيارك هنا دون التأثير على الحساب أو الحجوزات. نقيس الشاشات والإجراءات فقط، دون تفاصيل النماذج أو العيادة."
+          : "Usage statistics are optional and off until you agree. Change your choice here without affecting your account or bookings. We measure screens and actions, excluding form details and clinic information."}
       </p>
       {privateBrowser && (
         <p>
