@@ -1,3 +1,4 @@
+import { usage } from "../../../core/analytics/browser";
 import {
   act,
   cleanup,
@@ -204,4 +205,68 @@ it("confirmation keyboard focus and Escape return to the action without submitti
     screen.getByRole("button", { name: "Request this call" }),
   );
   expect(f.client.request).not.toHaveBeenCalled();
+});
+
+it("live media controls report fixed actions after changing the actual local tracks", async () => {
+  const f = fixture({ ...waiting, state: "admitted", canSignal: true });
+  const audio = { enabled: true },
+    video = { enabled: true };
+  const local = {
+    getAudioTracks: () => [audio],
+    getVideoTracks: () => [video],
+  } as unknown as MediaStream;
+  const track = vi.spyOn(usage, "track").mockImplementation(() => {});
+  const peerFactory: PeerFactory = (report, streams) => ({
+    start: async () => {
+      streams(local, null);
+      report({ phase: "connected" });
+    },
+    stop: vi.fn(),
+  });
+  render(
+    <VideoPanel
+      auth={f.auth}
+      uid="synthetic"
+      target={{ role: "patient", appointmentId: id }}
+      language="en"
+      client={f.client}
+      peerFactory={peerFactory}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Join with camera" }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Mute microphone" }),
+  );
+  expect(audio.enabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Unmute microphone" }));
+  expect(audio.enabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Pause camera" }));
+  expect(video.enabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Resume camera" }));
+  expect(video.enabled).toBe(true);
+  const controls = track.mock.calls.filter(
+    ([event, , details]) =>
+      event === "action_success" &&
+      [
+        "mute_microphone",
+        "unmute_microphone",
+        "pause_camera",
+        "resume_camera",
+      ].includes(details?.action || ""),
+  );
+  expect(
+    controls.map(([, screen, details]) => ({
+      screen,
+      action: details?.action,
+      outcome: details?.outcome,
+    })),
+  ).toEqual([
+    { screen: "video", action: "mute_microphone", outcome: "success" },
+    { screen: "video", action: "unmute_microphone", outcome: "success" },
+    { screen: "video", action: "pause_camera", outcome: "success" },
+    { screen: "video", action: "resume_camera", outcome: "success" },
+  ]);
+  expect(JSON.stringify(controls)).not.toContain(id);
 });
