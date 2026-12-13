@@ -1,5 +1,5 @@
 /* Operational offline screen only. Never cache account/API pages or clinical data. */
-const CACHE='bookwell-public-offline-v1';
+const CACHE='bookwell-public-offline-v2';
 const FILES=new Map([['/offline.html','text/html'],['/app/brand/favicon.svg','image/svg+xml']]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -7,7 +7,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await fetch(new Request(path,{credentials:'omit',cache:'no-store'}));
   if(!response.ok||!response.headers.get('content-type')?.includes(type))throw Error('offline_asset_unavailable');
   if(path==='/offline.html'&&!(await response.clone().text()).includes('data-bookwell-public-offline="1"'))throw Error('offline_screen_invalid');
-  await cache.put(path,response);
+  // Pages may canonicalize .html through a redirect. A redirected cached response
+  // cannot satisfy a navigation whose redirect mode is manual; store a clean public copy.
+  await cache.put(path,new Response(await response.arrayBuffer(),{status:response.status,statusText:response.statusText,headers:response.headers}));
  }
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, it, expect } from "vitest";
-function worker() {
+function worker({ redirected = false } = {}) {
   const listeners = new Map<string, (event: any) => void>(),
     stores = new Map<string, Map<string, Response>>();
   const bucket = (name: string) => {
@@ -9,9 +9,11 @@ function worker() {
     return stores.get(name)!;
   };
   let online = true;
+  const cachedRedirectFlags: boolean[] = [];
   const caches = {
     open: async (name: string) => ({
       put: async (path: string, response: Response) => {
+        cachedRedirectFlags.push(response.redirected);
         bucket(name).set(path, response.clone());
       },
     }),
@@ -24,11 +26,15 @@ function worker() {
   const fetcher = async (request: Request) => {
     if (!online) throw Error("synthetic_offline");
     const path = new URL(request.url).pathname;
-    if (path === "/offline.html")
-      return new Response(
+    if (path === "/offline.html") {
+      const response = new Response(
         '<main data-bookwell-public-offline="1">Reconnect</main>',
         { headers: { "content-type": "text/html" } },
       );
+      if (redirected)
+        Object.defineProperty(response, "redirected", { value: true });
+      return response;
+    }
     if (path === "/app/brand/favicon.svg")
       return new Response("<svg/>", {
         headers: { "content-type": "image/svg+xml" },
@@ -81,6 +87,7 @@ function worker() {
   }
   return {
     stores,
+    cachedRedirectFlags,
     lifecycle,
     fetchRequest,
     setOffline: () => {
@@ -89,6 +96,16 @@ function worker() {
   };
 }
 describe("private-safe operational service worker", () => {
+  it("normalizes redirected public HTML before caching it for offline navigation", async () => {
+    const w = worker({ redirected: true });
+    await w.lifecycle("install");
+    expect(w.cachedRedirectFlags).toEqual([false, false]);
+    w.setOffline();
+    expect(await (await w.fetchRequest("/ar/app/"))!.text()).toContain(
+      "Reconnect",
+    );
+  });
+
   it("stores only reviewed public reconnect assets, never online navigations or API/POST responses", async () => {
     const w = worker();
     await w.lifecycle("install");
@@ -121,6 +138,6 @@ describe("private-safe operational service worker", () => {
     await w.lifecycle("activate");
     expect(w.stores.has("bookwell-public-offline-old")).toBe(false);
     expect(w.stores.has("unrelated-storage")).toBe(true);
-    expect(w.stores.has("bookwell-public-offline-v1")).toBe(true);
+    expect(w.stores.has("bookwell-public-offline-v2")).toBe(true);
   });
 });
