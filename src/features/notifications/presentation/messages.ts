@@ -35,6 +35,8 @@ export const notificationCopy = {
     consultation_started: "A consultation started",
     consultation_completed: "A consultation was completed",
     appointment_cancelled: "An appointment was cancelled",
+    video_requested: "A patient requested a video consultation",
+    video_admitted: "You can join your video consultation",
   },
   ar: {
     title: "الإشعارات",
@@ -69,5 +71,7 @@ export const notificationCopy = {
     consultation_started: "بدأت استشارة",
     consultation_completed: "اكتملت استشارة",
     appointment_cancelled: "تم إلغاء موعد",
+    video_requested: "طلب مريض استشارة فيديو",
+    video_admitted: "يمكنك الانضمام إلى استشارة الفيديو",
   },
 };
