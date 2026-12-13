@@ -84,6 +84,40 @@ function VideoRoom({
     enabled: boolean;
     connected: boolean;
   } | null>(null);
+  const root = useRef<HTMLElement>(null),
+    heading = useRef<HTMLHeadingElement>(null),
+    confirmation = useRef<HTMLDivElement>(null);
+  const focusAfterConfirm = useRef<"request" | "admit" | "end" | null>(null),
+    confirmFinish = useRef<ReturnType<typeof startUsageAction> | null>(null);
+  function openConfirmation(kind: "request" | "admit" | "end") {
+    confirmFinish.current?.("cancelled");
+    confirmFinish.current = startUsageAction(
+      "video",
+      kind === "request"
+        ? "request_video"
+        : kind === "admit"
+          ? "admit_video"
+          : "leave_video",
+    );
+    focusAfterConfirm.current = kind;
+    setConfirm(kind);
+  }
+  function cancelConfirmation() {
+    confirmFinish.current?.("cancelled");
+    confirmFinish.current = null;
+    setConfirm(null);
+  }
+  useEffect(() => {
+    if (confirm)
+      confirmation.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    else if (focusAfterConfirm.current) {
+      const trigger = root.current?.querySelector<HTMLButtonElement>(
+        `[data-video-trigger="${focusAfterConfirm.current}"]`,
+      );
+      (trigger ?? heading.current)?.focus();
+      focusAfterConfirm.current = null;
+    }
+  }, [confirm]);
   const t = videoCopy[language];
   useUsageScreen("video");
   const callbacks = useRef({ onAccessDenied, onFinished }),
@@ -152,6 +186,8 @@ function VideoRoom({
     });
     return () => {
       alive.current = false;
+      confirmFinish.current?.("cancelled");
+      confirmFinish.current = null;
       joining.current?.finish("cancelled");
       joining.current = null;
       unsubscribe();
@@ -186,7 +222,7 @@ function VideoRoom({
     };
   }, [state.remote]);
   useEffect(
-    () => setConfirm(null),
+    () => cancelConfirmation(),
     [
       state.session?.sessionId,
       state.session?.epoch,
@@ -197,14 +233,17 @@ function VideoRoom({
   async function action(kind: "request" | "admit" | "end") {
     const room = controller.current;
     if (!room || state.busy) return;
-    const finish = startUsageAction(
-      "video",
-      kind === "request"
-        ? "request_video"
-        : kind === "admit"
-          ? "admit_video"
-          : "leave_video",
-    );
+    const finish =
+      confirmFinish.current ??
+      startUsageAction(
+        "video",
+        kind === "request"
+          ? "request_video"
+          : kind === "admit"
+            ? "admit_video"
+            : "leave_video",
+      );
+    confirmFinish.current = null;
     try {
       const value = await (kind === "request"
         ? room.request()
@@ -248,11 +287,15 @@ function VideoRoom({
   const live = !!state.local;
   return (
     <section
+      ref={root}
+      aria-busy={state.busy}
       className="video-room"
       aria-label={t.title}
       dir={language === "ar" ? "rtl" : "ltr"}
     >
-      <h4>{t.title}</h4>
+      <h4 ref={heading} tabIndex={-1}>
+        {t.title}
+      </h4>
       <p className="video-badge">{t.direct}</p>
       <div aria-live="polite" role="status">
         {state.loading
@@ -361,6 +404,13 @@ function VideoRoom({
       )}
       {confirm ? (
         <div
+          ref={confirmation}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !state.busy) {
+              event.stopPropagation();
+              cancelConfirmation();
+            }
+          }}
           className="video-confirmation"
           role="group"
           aria-label={
@@ -394,7 +444,7 @@ function VideoRoom({
               type="button"
               className="secondary"
               disabled={state.busy}
-              onClick={() => setConfirm(null)}
+              onClick={cancelConfirmation}
             >
               {t.cancel}
             </button>
@@ -411,7 +461,8 @@ function VideoRoom({
                 <button
                   type="button"
                   disabled={state.busy}
-                  onClick={() => setConfirm("request")}
+                  data-video-trigger="request"
+                  onClick={() => openConfirmation("request")}
                 >
                   {t.request}
                 </button>
@@ -421,7 +472,8 @@ function VideoRoom({
             <button
               type="button"
               disabled={state.busy}
-              onClick={() => setConfirm("admit")}
+              data-video-trigger="admit"
+              onClick={() => openConfirmation("admit")}
             >
               {t.admit}
             </button>
@@ -450,7 +502,8 @@ function VideoRoom({
                 type="button"
                 className="secondary"
                 disabled={state.busy}
-                onClick={() => setConfirm("end")}
+                data-video-trigger="end"
+                onClick={() => openConfirmation("end")}
               >
                 {t.end}
               </button>

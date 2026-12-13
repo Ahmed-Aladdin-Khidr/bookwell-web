@@ -179,3 +179,29 @@ it("Arabic clinician admission is explicit and never starts camera access", asyn
   expect(f.client.admit).toHaveBeenCalledOnce();
   expect(f.peerFactory).not.toHaveBeenCalled();
 });
+it("confirmation keyboard focus and Escape return to the action without submitting", async () => {
+  const f = fixture(null);
+  render(
+    <VideoPanel
+      auth={f.auth}
+      uid="synthetic"
+      target={{ role: "patient", appointmentId: id }}
+      language="en"
+      client={f.client}
+      peerFactory={f.peerFactory}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Request this call" }),
+  );
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Confirm call request" }),
+  );
+  fireEvent.keyDown(screen.getByRole("group", { name: "Request this call" }), {
+    key: "Escape",
+  });
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Request this call" }),
+  );
+  expect(f.client.request).not.toHaveBeenCalled();
+});
