@@ -1031,9 +1031,6 @@ main.workspace-main {
     align-items: center;
     justify-content: center;
   }
-  .workspace-heading nav > .text-button {
-    grid-column: 1 / -1;
-  }
   .workspace-account {
     padding: 16px;
   }
