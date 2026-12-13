@@ -87,6 +87,7 @@ describe("private push worker", () => {
       postMessage = vi.fn();
     expect(f.skipWaiting).not.toHaveBeenCalled();
     await f.run("message", {
+      origin: "https://app.booking.aladdinpop.com",
       data: { type: "bookwell-push-capability" },
       ports: [{ postMessage }],
     });
@@ -95,7 +96,27 @@ describe("private push worker", () => {
       version: 1,
     });
     expect(f.skipWaiting).not.toHaveBeenCalled();
-    await f.run("message", { data: { type: "bookwell-activate-for-push" } });
+    await f.run("message", {
+      origin: "https://app.booking.aladdinpop.com",
+      data: { type: "bookwell-activate-for-push" },
+    });
     expect(f.skipWaiting).toHaveBeenCalledOnce();
+  });
+  it("rejects cross-origin, opaque and missing-origin worker messages", async () => {
+    for (const origin of ["https://attacker.invalid", "null", "", undefined]) {
+      const f = fixture(),
+        postMessage = vi.fn();
+      await f.run("message", {
+        origin,
+        data: { type: "bookwell-push-capability" },
+        ports: [{ postMessage }],
+      });
+      await f.run("message", {
+        origin,
+        data: { type: "bookwell-activate-for-push" },
+      });
+      expect(postMessage).not.toHaveBeenCalled();
+      expect(f.skipWaiting).not.toHaveBeenCalled();
+    }
   });
 });

@@ -48,6 +48,7 @@ self.addEventListener('notificationclick',event=>{
 
 // Explicit push opt-in may activate this compatible, network-only worker without reloading forms.
 self.addEventListener('message',event=>{
+ if(event.origin!==self.location.origin)return;
  if(event.data?.type==='bookwell-push-capability')event.ports?.[0]?.postMessage({type:'bookwell-push-capability',version:1});
  if(event.data?.type==='bookwell-activate-for-push')event.waitUntil(self.skipWaiting());
 });
