@@ -89,6 +89,13 @@ function VideoRoom({
     confirmation = useRef<HTMLDivElement>(null);
   const focusAfterConfirm = useRef<"request" | "admit" | "end" | null>(null),
     confirmFinish = useRef<ReturnType<typeof startUsageAction> | null>(null);
+  const confirmationContext = useRef<string | null>(null);
+  const contextKey = JSON.stringify([
+    state.session?.sessionId,
+    state.session?.epoch,
+    state.session?.state,
+    state.failure === "denied",
+  ]);
   function openConfirmation(kind: "request" | "admit" | "end") {
     confirmFinish.current?.("cancelled");
     confirmFinish.current = startUsageAction(
@@ -100,9 +107,11 @@ function VideoRoom({
           : "leave_video",
     );
     focusAfterConfirm.current = kind;
+    confirmationContext.current = contextKey;
     setConfirm(kind);
   }
   function cancelConfirmation() {
+    confirmationContext.current = null;
     confirmFinish.current?.("cancelled");
     confirmFinish.current = null;
     setConfirm(null);
@@ -221,15 +230,14 @@ function VideoRoom({
       if (element) element.srcObject = null;
     };
   }, [state.remote]);
-  useEffect(
-    () => cancelConfirmation(),
-    [
-      state.session?.sessionId,
-      state.session?.epoch,
-      state.session?.state,
-      state.failure === "denied",
-    ],
-  );
+  useEffect(() => {
+    // A pending load effect must not cancel confirmation for the same visible session.
+    if (
+      confirmationContext.current !== null &&
+      confirmationContext.current !== contextKey
+    )
+      cancelConfirmation();
+  }, [contextKey]);
   async function action(kind: "request" | "admit" | "end") {
     const room = controller.current;
     if (!room || state.busy) return;

@@ -1,3 +1,4 @@
+import { Profiler } from "react";
 import { usage } from "../../../core/analytics/browser";
 import {
   act,
@@ -270,3 +271,77 @@ it("live media controls report fixed actions after changing the actual local tra
   ]);
   expect(JSON.stringify(controls)).not.toContain(id);
 });
+
+it("a confirmation opened at the session-load commit survives that load effect without admitting implicitly", async () => {
+  const f = fixture({ ...waiting, participant: "clinician", canAdmit: true });
+  let clicked = false;
+  render(
+    <Profiler
+      id="video-ready"
+      onRender={() => {
+        const button = document.querySelector<HTMLButtonElement>(
+          '[data-video-trigger="admit"]',
+        );
+        if (button && !clicked) {
+          clicked = true;
+          button.click();
+        }
+      }}
+    >
+      <VideoPanel
+        auth={f.auth}
+        uid="synthetic"
+        target={{ role: "clinician", appointmentId: id, clinicId: 7 }}
+        language="en"
+        client={f.client}
+        peerFactory={f.peerFactory}
+      />
+    </Profiler>,
+  );
+  await screen.findByRole("button", { name: "Confirm admission" });
+  expect(clicked).toBe(true);
+  expect(f.client.admit).not.toHaveBeenCalled();
+  expect(f.peerFactory).not.toHaveBeenCalled();
+});
+
+for (const change of ["epoch", "revoked"] as const) {
+  it(`invalidates an open confirmation on a genuine ${change} context change`, async () => {
+    const f = fixture({ ...waiting, participant: "clinician", canAdmit: true });
+    render(
+      <VideoPanel
+        auth={f.auth}
+        uid="synthetic"
+        target={{ role: "clinician", appointmentId: id, clinicId: 7 }}
+        language="en"
+        client={f.client}
+        peerFactory={f.peerFactory}
+      />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Admit patient" }),
+    );
+    await screen.findByRole("button", { name: "Confirm admission" });
+    if (change === "revoked") {
+      act(() => f.revoke());
+      await screen.findByText(
+        "Your call access has changed. Sign in again or check with the clinic.",
+      );
+    } else {
+      vi.mocked(f.client.load).mockResolvedValue({
+        ...waiting,
+        participant: "clinician",
+        canAdmit: true,
+        epoch: "33333333-3333-4333-8333-333333333333",
+      });
+      act(() => document.dispatchEvent(new Event("visibilitychange")));
+      await waitFor(() => expect(f.client.load).toHaveBeenCalledTimes(2));
+    }
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Confirm admission" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(f.client.admit).not.toHaveBeenCalled();
+    expect(f.peerFactory).not.toHaveBeenCalled();
+  });
+}
