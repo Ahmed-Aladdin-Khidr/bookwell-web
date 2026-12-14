@@ -64,3 +64,26 @@
     justify-self: start;
   }
 }
+
+.guide-preview {
+  margin-block: 1rem;
+}
+.guide-preview summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.guide-preview figure {
+  margin: 0;
+}
+.guide-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #c7dcd5;
+}
+.guide-preview figcaption {
+  font-size: 0.875rem;
+  margin-block: 0.5rem;
+}

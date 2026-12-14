@@ -122,6 +122,30 @@ export function WorkspaceGuide({ language }: { language: Language }) {
           </p>
           <h2 id="guide-title">{ar ? step.ar : step.en}</h2>
           <p>{ar ? step.bodyAr : step.body}</p>
+          <details className="guide-preview">
+            <summary>
+              {ar ? "عرض مثال لمساحة العمل" : "Preview the workspace"}
+            </summary>
+            <figure>
+              <img
+                src={`${import.meta.env.BASE_URL}guide/workspace-${language}.webp`}
+                width="720"
+                height="525"
+                loading="lazy"
+                decoding="async"
+                alt={
+                  ar
+                    ? "مثال لمساحة Bookwell مع شريط التنقل وعيادة نموذجية"
+                    : "Example Bookwell workspace with navigation and a sample clinic"
+                }
+              />
+              <figcaption>
+                {ar
+                  ? "صورة توضيحية ببيانات نموذجية، وليست سجلات عيادتك."
+                  : "Illustration with sample data, separate from your clinic records."}
+              </figcaption>
+            </figure>
+          </details>
           <div className="guide-controls">
             <button
               className="text-button"
