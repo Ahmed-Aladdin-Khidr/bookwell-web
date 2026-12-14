@@ -100,9 +100,9 @@ export function DirectoryPage({
         )}
       </main>
       <footer>
-        <a href="https://booking.aladdinpop.com/">{t.about}</a>
+        <a href="https://bookwell.aladdinpop.com/">{t.about}</a>
         <a
-          href={`https://booking.aladdinpop.com/${language === "ar" ? "ar/" : ""}privacy/`}
+          href={`https://bookwell.aladdinpop.com/${language === "ar" ? "ar/" : ""}privacy/`}
         >
           {t.privacy}
         </a>

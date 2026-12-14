@@ -82,7 +82,7 @@ it("keeps invitation retry intent stable and only exposes the private token in a
   await actor.click(screen.getByRole("button", { name: "Create invitation" }));
   const link = await screen.findByLabelText("Private invitation link");
   expect(link).toHaveValue(
-    `https://booking.aladdinpop.com/app/#invite=${"a".repeat(43)}`,
+    `https://app.bookwell.aladdinpop.com/app/#invite=${"a".repeat(43)}`,
   );
   expect(vi.mocked(client.invite).mock.calls[0][1]).toEqual(
     vi.mocked(client.invite).mock.calls[1][1],
@@ -125,4 +125,19 @@ it("uses Arabic roles and invitation controls", async () => {
   expect(screen.getByRole("heading", { name: "فريق العيادة" })).toBeVisible();
   expect(screen.getByLabelText("بريد الموظف")).toBeVisible();
   expect(screen.getByRole("button", { name: "إنشاء دعوة" })).toBeVisible();
+});
+
+it("opens Arabic invitations directly on the private app with a fragment-only token", async () => {
+  const { actor } = await setup(gateway(), "ar");
+  await actor.type(
+    screen.getByLabelText("بريد الموظف"),
+    "staff@example.invalid",
+  );
+  await actor.click(screen.getByRole("button", { name: "إنشاء دعوة" }));
+  const field = await screen.findByLabelText("رابط دعوة خاص");
+  const url = new URL((field as HTMLInputElement).value);
+  expect(url.origin).toBe("https://app.bookwell.aladdinpop.com");
+  expect(url.pathname).toBe("/ar/app/");
+  expect(url.search).toBe("");
+  expect(url.hash).toBe(`#invite=${"a".repeat(43)}`);
 });
