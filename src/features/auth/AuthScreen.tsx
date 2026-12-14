@@ -159,7 +159,7 @@ export function AuthScreen({
           <a
             className="brand"
             href={
-              workspace ? appPath(language) : "https://booking.aladdinpop.com/"
+              workspace ? appPath(language) : "https://bookwell.aladdinpop.com/"
             }
             aria-label="Bookwell"
           >
@@ -593,10 +593,10 @@ export function AuthScreen({
           </section>
         </main>
         <footer>
-          <a href="https://booking.aladdinpop.com/">{t.marketing}</a>
+          <a href="https://bookwell.aladdinpop.com/">{t.marketing}</a>
           <a
             href={
-              "https://booking.aladdinpop.com/" +
+              "https://bookwell.aladdinpop.com/" +
               (language === "ar" ? "ar/" : "") +
               "privacy/"
             }

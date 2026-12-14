@@ -181,7 +181,7 @@ export function TeamPanel({
                 if (signal.aborted) return;
                 const url = new URL(
                   language === "ar" ? "/ar/app/" : "/app/",
-                  "https://booking.aladdinpop.com",
+                  "https://app.bookwell.aladdinpop.com",
                 );
                 url.hash = `invite=${result.token}`;
                 setLink(url.href);
