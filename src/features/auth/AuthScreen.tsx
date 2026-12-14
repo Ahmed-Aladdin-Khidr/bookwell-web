@@ -211,6 +211,21 @@ export function AuthScreen({
                     <button
                       type="button"
                       className="secondary"
+                      aria-pressed={section === "workspace" && !settingsOpen}
+                      onClick={() => {
+                        setSettingsOpen(false);
+                        setSection("workspace");
+                      }}
+                    >
+                      {language === "ar" ? "عياداتي" : "My clinics"}
+                    </button>
+                  )}
+                {!platformRequested &&
+                  !booking &&
+                  !(invitation && "token" in invitation) && (
+                    <button
+                      type="button"
+                      className="secondary"
                       aria-expanded={settingsOpen}
                       data-guide="account"
                       aria-controls="account-settings"
@@ -249,16 +264,6 @@ export function AuthScreen({
                             }}
                           />
                         </span>
-                      )}
-                      {(section === "appointments" ||
-                        section === "notifications") && (
-                        <button
-                          type="button"
-                          className="text-button"
-                          onClick={() => setSection("workspace")}
-                        >
-                          {appointmentCopy[language].back}
-                        </button>
                       )}
                     </>
                   )}
