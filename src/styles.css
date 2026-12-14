@@ -1427,3 +1427,56 @@ main.workspace-main {
   outline: 3px solid #176b64;
   outline-offset: 3px;
 }
+
+/* Compact workspace navigation: stable destinations with a visible current view. */
+.workspace-heading {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.workspace-heading nav {
+  width: 100%;
+  gap: 6px;
+  padding-block: 8px;
+  border-block-end: 1px solid #c7dcd5;
+  align-items: center;
+}
+.workspace-heading nav > :is(button, a),
+.workspace-heading nav > span > button {
+  min-height: 44px;
+  padding: 10px 14px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #254b50;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.workspace-heading nav button[aria-pressed="true"],
+.workspace-heading nav button[aria-expanded="true"] {
+  background: #dceee7;
+  border-color: #a5c9bc;
+  color: #125e54;
+}
+.workspace-heading nav > :is(button, a):hover,
+.workspace-heading nav > span > button:hover {
+  background: #e7f2ed;
+}
+.workspace-heading nav > :is(button, a):focus-visible,
+.workspace-heading nav > span > button:focus-visible {
+  outline: 3px solid #157c70;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .workspace-heading nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .workspace-heading nav > :is(button, a),
+  .workspace-heading nav > span > button {
+    height: 100%;
+    width: 100%;
+    padding: 10px 8px;
+  }
+}

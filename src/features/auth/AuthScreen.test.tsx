@@ -20,6 +20,27 @@ const gateway = (identity: Identity | null = null): AuthGateway => ({
   signOut: vi.fn(async () => {}),
 });
 describe("account journeys", () => {
+  it("keeps clinic navigation selected and clears settings when returning home", async () => {
+    render(
+      <AuthScreen
+        gateway={gateway({
+          uid: "navigation-test",
+          email: "navigation@example.invalid",
+          verified: true,
+        })}
+      />,
+    );
+    const user = userEvent.setup();
+    const home = await screen.findByRole("button", { name: "My clinics" });
+    expect(home).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Account settings" }));
+    expect(home).toHaveAttribute("aria-pressed", "false");
+    await user.click(home);
+    expect(home).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Account settings" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
   it("passes credentials to the auth adapter and prevents duplicate submission", async () => {
     const auth = gateway();
     let finish!: () => void;
