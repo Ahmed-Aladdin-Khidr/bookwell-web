@@ -1572,4 +1572,84 @@ main.workspace-main {
 }
 .ai-assistant .muted {
   font-size: 0.9rem;
+.install-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+.install-quick-links a,
+.install-quick-links button,
+.install-open-safari {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  font: inherit;
+  text-decoration: none;
+}
+.iphone-install-guide {
+  scroll-margin-block-start: 1rem;
+}
+.iphone-install-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+}
+.iphone-install-steps li {
+  min-width: 0;
+  border: 1px solid #bad2ce;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #fff;
+  color: #204448;
+}
+.iphone-install-steps h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+.iphone-install-steps h4 span {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #146b63;
+  color: #fff;
+  margin-inline-end: 0.4rem;
+}
+.iphone-install-steps img {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid #d7e4e0;
+  border-radius: 0.75rem;
+}
+.install-options :focus-visible {
+  outline: 3px solid #146b63;
+  outline-offset: 3px;
+}
+
+.iphone-step-image {
+  position: relative;
+  max-width: 320px;
+  margin-inline: auto;
+}
+.iphone-step-target {
+  position: absolute;
+  border: 3px solid #d73814;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+
 }
