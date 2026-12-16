@@ -184,3 +184,37 @@ it("shows an Arabic usage-limit message without retrying or applying a proposal"
   expect(c.submit).toHaveBeenCalledTimes(1);
   expect(review).not.toHaveBeenCalled();
 });
+
+it("keeps the patient draft local through disclosure and separates answer direction from Arabic controls", async () => {
+  const c = client({
+    component: "knowledge_answer",
+    title: "Installing on iPhone",
+    text: "Use the installable web app.",
+    citation: {
+      sourceUrl:
+        "https://github.com/Ahmed-Aladdin-Khidr/bookwell-app/blob/1cc69c56932984b9f17ec39a54aba347a52fdc79/README.md",
+    },
+  });
+  render(
+    <AiPanel
+      auth={auth}
+      uid="synthetic"
+      language="ar"
+      client={c}
+      initialMessage="How do I install on iPhone?"
+    />,
+  );
+  expect(c.submit).not.toHaveBeenCalled();
+  await open(true);
+  expect(screen.getByRole("textbox")).toHaveValue(
+    "How do I install on iPhone?",
+  );
+  expect(c.submit).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "إرسال" }));
+  await screen.findByText("Use the installable web app.");
+  expect(screen.getByText("Use the installable web app.")).toHaveAttribute(
+    "dir",
+    "auto",
+  );
+  expect(screen.getByRole("link", { name: "اقرأ المصدر" })).toBeInTheDocument();
+});

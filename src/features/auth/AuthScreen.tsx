@@ -1,3 +1,4 @@
+import { PatientSessionGate } from "./PatientSessionGate";
 const AiPanel = lazy(() =>
   import("../ai/AiPanel").then((m) => ({ default: m.AiPanel })),
 );
@@ -32,12 +33,18 @@ import { useEffect, useRef, useState } from "react";
 import type { AuthGateway, Identity } from "../../core/auth/gateway";
 import { messages, type Language } from "../../core/i18n/messages";
 export function AuthScreen({
+  purpose = "clinic_management",
+  initialAiMessage = "",
+  initialLanguage,
   gateway,
   invitation: initialInvitation = null,
   booking: initialBooking = null,
   platformRequested = false,
   notificationRequested = false,
 }: {
+  purpose?: "patient_ai" | "clinic_management" | "appointments";
+  initialAiMessage?: string;
+  initialLanguage?: Language;
   gateway: AuthGateway | null;
   invitation?: InvitationIntent;
   booking?: BookingIntent;
@@ -48,11 +55,22 @@ export function AuthScreen({
   const [booking, setBooking] = useState(initialBooking);
   const [section, setSection] = useState<
     "workspace" | "appointments" | "notifications" | "ai"
-  >(notificationRequested ? "notifications" : "workspace");
+  >(
+    notificationRequested
+      ? "notifications"
+      : purpose === "patient_ai"
+        ? "ai"
+        : purpose === "appointments"
+          ? "appointments"
+          : "workspace",
+  );
   const [profileVersion, setProfileVersion] = useState(0);
+  const [aiDraft, setAiDraft] = useState(initialAiMessage);
+  const aiDraftOwner = useRef<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(
-    /^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en",
+    initialLanguage ??
+      (/^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en"),
   );
   const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signin");
   const [identity, setIdentity] = useState<Identity | null>(null),
@@ -89,8 +107,17 @@ export function AuthScreen({
   const workspace = identity?.verified === true && !loading;
   useEffect(() => {
     setSettingsOpen(false);
-    setSection("workspace");
-  }, [identity?.uid]);
+    setSection(
+      purpose === "patient_ai"
+        ? "ai"
+        : purpose === "appointments"
+          ? "appointments"
+          : "workspace",
+    );
+    if (aiDraftOwner.current && aiDraftOwner.current !== identity?.uid)
+      setAiDraft("");
+    if (identity?.verified) aiDraftOwner.current = identity.uid;
+  }, [identity?.uid, purpose, identity?.verified]);
   useEffect(
     () =>
       gateway?.subscribe((user) => {
@@ -193,7 +220,11 @@ export function AuthScreen({
                   ? language === "ar"
                     ? "إدارة المنصة"
                     : "Platform administration"
-                  : t.workspace}
+                  : purpose === "patient_ai"
+                    ? language === "ar"
+                      ? "مساعد الحجز"
+                      : "Your booking assistant"
+                    : t.workspace}
               </h1>
               <nav aria-label={t.workspaceNav}>
                 {platformRequested && (
@@ -208,7 +239,8 @@ export function AuthScreen({
                 >
                   {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
                 </a>
-                {!platformRequested &&
+                {purpose !== "patient_ai" &&
+                  !platformRequested &&
                   !booking &&
                   !(invitation && "token" in invitation) && (
                     <button
@@ -283,7 +315,8 @@ export function AuthScreen({
                       )}
                     </>
                   )}
-                {!platformRequested &&
+                {purpose !== "patient_ai" &&
+                  !platformRequested &&
                   !booking &&
                   !(invitation && "token" in invitation) && (
                     <WorkspaceGuide key={identity.uid} language={language} />
@@ -293,8 +326,20 @@ export function AuthScreen({
           ) : (
             <section className="welcome">
               <span className="eyebrow">Bookwell</span>
-              <h1>{t.intro}</h1>
-              <p>{t.lead}</p>
+              <h1>
+                {purpose === "patient_ai"
+                  ? language === "ar"
+                    ? "احجز بمساعدة الذكاء الاصطناعي"
+                    : "Book with AI"
+                  : t.intro}
+              </h1>
+              <p>
+                {purpose === "patient_ai"
+                  ? language === "ar"
+                    ? "سجّل الدخول بحساب مؤكد لمراجعة اقتراحات الحجز. لن تُرسل مسودتك قبل موافقتك."
+                    : "Sign in with a verified account to review booking suggestions. Your draft stays local until you send."
+                  : t.lead}
+              </p>
               <a className="browse-link" href={appPath(language, "clinics/")}>
                 {language === "ar" ? "تصفح العيادات" : "Browse clinics"}{" "}
                 <span aria-hidden="true">{language === "ar" ? "←" : "→"}</span>
@@ -399,12 +444,20 @@ export function AuthScreen({
                   !(booking && "slotId" in booking) &&
                   !(invitation && "token" in invitation) &&
                   section === "appointments" && (
-                    <AppointmentsPanel
+                    <PatientSessionGate
                       key={identity.uid}
                       auth={gateway}
                       uid={identity.uid}
                       language={language}
-                    />
+                      required={purpose === "appointments"}
+                    >
+                      <AppointmentsPanel
+                        key={identity.uid}
+                        auth={gateway}
+                        uid={identity.uid}
+                        language={language}
+                      />
+                    </PatientSessionGate>
                   )}
                 {identity.verified &&
                   !platformRequested &&
@@ -433,6 +486,7 @@ export function AuthScreen({
                   section === "ai" && (
                     <Suspense fallback={<p role="status">Bookwell AI…</p>}>
                       <AiPanel
+                        initialMessage={aiDraft}
                         key={`${identity.uid}:${language}`}
                         auth={gateway}
                         uid={identity.uid}

@@ -1,4 +1,8 @@
-import { AiProviderDisclosureFromJSON } from "@aladdin/bookwell-contract/client";
+import { privateConfiguration } from "../../core/api/configuration";
+import {
+  AccountApi,
+  AiProviderDisclosureFromJSON,
+} from "@aladdin/bookwell-contract/client";
 import validateDisclosure from "@aladdin/bookwell-contract/validators/ai-provider-disclosure";
 import type {
   AiProviderDisclosure,
@@ -140,6 +144,9 @@ export function hostedAiClient(
   }
   return {
     configuration: async (signal) => {
+      await new AccountApi(privateConfiguration(auth, uid)).createSession({
+        signal,
+      });
       const data = await call("/me/ai/configuration", signal, {
         adultConfirmed: true,
       });

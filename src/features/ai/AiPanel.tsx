@@ -14,6 +14,7 @@ import {
 } from "./client";
 import { aiAppAttestation } from "./app-check";
 export function AiPanel({
+  initialMessage = "",
   auth,
   uid,
   language,
@@ -22,6 +23,7 @@ export function AiPanel({
   renderSchedule,
   client: supplied,
 }: {
+  initialMessage?: string;
   auth: AuthGateway;
   uid: string;
   language: Language;
@@ -37,7 +39,7 @@ export function AiPanel({
   );
   const [adult, setAdult] = useState(false),
     [config, setConfig] = useState<AiConfiguration | null>(null),
-    [message, setMessage] = useState(""),
+    [message, setMessage] = useState(initialMessage),
     [reply, setReply] = useState<Language | "">(""),
     [view, setView] = useState<AiView | null>(null),
     [selected, setSelected] = useState(""),
@@ -47,6 +49,7 @@ export function AiPanel({
     [error, setError] = useState<"limited" | "unavailable" | null>(null),
     [copied, setCopied] = useState(false),
     [schedule, setSchedule] = useState<string | null>(null);
+  const draftOwner = useRef(uid);
   const request = useRef<AbortController | null>(null),
     lock = useRef(false);
   const t = (en: string, ar: string) => (language === "ar" ? ar : en);
@@ -59,7 +62,8 @@ export function AiPanel({
     setReply("");
     setConfig(null);
     setView(null);
-    setMessage("");
+    setMessage(draftOwner.current === uid ? initialMessage : "");
+    draftOwner.current = uid;
     setSchedule(null);
     setCopied(false);
     return () => request.current?.abort();
@@ -371,8 +375,8 @@ export function AiPanel({
                   </label>
                   <p>
                     {t(
-                      "Records load after acceptance using your current clinic permissions.",
-                      "تُحمّل السجلات بعد القبول وفق صلاحياتك الحالية في العيادة.",
+                      "This suggestion opens your authorized schedule after acceptance. It does not prepare a booking for another patient.",
+                      "يفتح هذا الاقتراح جدولك المصرّح به بعد القبول. ولا يجهّز حجزًا لمريض آخر.",
                     )}
                   </p>
                 </>
@@ -416,8 +420,8 @@ export function AiPanel({
               )}
               {view.component === "knowledge_answer" && (
                 <>
-                  <h3>{view.title}</h3>
-                  <p>{view.text}</p>
+                  <h3 dir="auto">{view.title}</h3>
+                  <p dir="auto">{view.text}</p>
                   <a
                     href={view.citation.sourceUrl}
                     target="_blank"

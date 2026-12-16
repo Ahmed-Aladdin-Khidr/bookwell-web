@@ -1,3 +1,4 @@
+import { PatientEntry } from "./features/home/PatientEntry";
 import { registerAppWorker } from "./features/install/register-worker";
 import { consumeBooking } from "./features/appointments/intent";
 import { abandonUsageActions, recordUsage } from "./core/analytics/actions";
@@ -20,11 +21,20 @@ const route = directoryRoute(location.pathname);
 const platformRequested = /^\/(?:app\/(?:ar\/)?|ar\/app\/)platform\/?$/.test(
   location.pathname,
 );
+const clinicRequested = /^\/(?:app\/(?:ar\/)?|ar\/app\/)manage\/?$/.test(
+  location.pathname,
+);
 const AuthEntry = lazy(() => import("./features/auth/AuthEntry"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {route && !invitation && !booking ? (
       <DirectoryPage language={route.language} slug={route.slug} />
+    ) : !invitation &&
+      !booking &&
+      !platformRequested &&
+      !notificationRequested &&
+      !clinicRequested ? (
+      <PatientEntry />
     ) : (
       <Suspense fallback={<p role="status">Bookwell…</p>}>
         <AuthEntry
