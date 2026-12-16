@@ -54,6 +54,14 @@ try {
       throw Error("Owned Pages runtime did not become ready: " + logs);
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
+  for(const step of ['01-open-safari','02-more-menu','03-share','04-view-more','05-add-to-home-screen','06-confirm-add']) {
+    const response=await fetch(origin+'/app/install/iphone/'+step+'.webp');
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-type')||'',/image\/webp/);
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    assert.equal(new TextDecoder().decode(bytes.slice(0,4)),'RIFF');
+    assert.equal(new TextDecoder().decode(bytes.slice(8,12)),'WEBP');
+  }
   const appHtml=await (await fetch(origin+'/app/')).text();
   const manifestHref=/rel="manifest" href="([^"]+)"/.exec(appHtml)?.[1];
   assert.ok(manifestHref,'App manifest must be linked from built HTML');
