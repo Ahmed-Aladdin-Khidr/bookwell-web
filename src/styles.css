@@ -1480,3 +1480,96 @@ main.workspace-main {
     padding: 10px 8px;
   }
 }
+
+/* AI uses the maintained booking cards and explicit native controls. */
+.ai-assistant {
+  max-width: 46rem;
+  margin-inline: auto;
+  min-width: 0;
+}
+.ai-assistant header {
+  margin-block-end: 1.5rem;
+}
+.ai-privacy,
+.ai-proposal {
+  padding: 1.25rem;
+  margin-block: 1rem;
+  border: 1px solid var(--line, #c8d8d2);
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+}
+.ai-privacy {
+  background: #f0f6f3;
+}
+.ai-proposal {
+  border-color: #238476;
+  box-shadow: 0 8px 28px #163e3510;
+}
+.ai-assistant label:not(.ai-check) {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.ai-assistant textarea,
+.ai-assistant select,
+.ai-assistant input[type="date"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.75rem;
+  border: 1px solid #a5bcb4;
+  border-radius: 0.75rem;
+}
+.ai-assistant textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.ai-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  margin-block: 0.5rem;
+}
+.ai-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+.ai-actions button {
+  min-height: 48px;
+  flex: 1 1 160px;
+}
+.ai-assistant summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.ai-assistant .slot-list {
+  padding-inline: 0;
+}
+.ai-public-link {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.ai-assistant fieldset {
+  min-width: 0;
+  border: 1px solid #c8d8d2;
+  border-radius: 0.75rem;
+}
+.ai-assistant a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ai-assistant .muted {
+  font-size: 0.9rem;
+}

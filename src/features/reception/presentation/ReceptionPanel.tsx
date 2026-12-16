@@ -37,7 +37,9 @@ export function ReceptionPanel({
   language,
   client,
   renderVideo,
+  initialDay,
 }: {
+  initialDay?: string;
   clinic: ClinicMembership;
   language: Language;
   client: ReceptionGateway;
@@ -56,7 +58,9 @@ export function ReceptionPanel({
   const [videoId, setVideoId] = useState<string | null>(null);
   const [day, setDay] = useState(() => {
       try {
-        return clinicToday(clinic.timezone);
+        return initialDay && /^\d{4}-\d{2}-\d{2}$/.test(initialDay)
+          ? initialDay
+          : clinicToday(clinic.timezone);
       } catch {
         return "";
       }

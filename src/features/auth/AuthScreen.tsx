@@ -1,3 +1,6 @@
+const AiPanel = lazy(() =>
+  import("../ai/AiPanel").then((m) => ({ default: m.AiPanel })),
+);
 import { stopPushBeforeLogout } from "../push/data/logout";
 import { InstallGuide } from "../install/InstallGuide";
 import { WorkspaceGuide } from "../guide/WorkspaceGuide";
@@ -44,7 +47,7 @@ export function AuthScreen({
   const [invitation, setInvitation] = useState(initialInvitation);
   const [booking, setBooking] = useState(initialBooking);
   const [section, setSection] = useState<
-    "workspace" | "appointments" | "notifications"
+    "workspace" | "appointments" | "notifications" | "ai"
   >(notificationRequested ? "notifications" : "workspace");
   const [profileVersion, setProfileVersion] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -241,6 +244,19 @@ export function AuthScreen({
                   !booking &&
                   !(invitation && "token" in invitation) && (
                     <>
+                      {identity.verified && (
+                        <button
+                          type="button"
+                          className="secondary"
+                          aria-pressed={section === "ai"}
+                          onClick={() => {
+                            setSettingsOpen(false);
+                            setSection("ai");
+                          }}
+                        >
+                          {language === "ar" ? "مساعد AI" : "AI assistant"}
+                        </button>
+                      )}
                       <button
                         className="secondary"
                         type="button"
@@ -408,6 +424,22 @@ export function AuthScreen({
                         auth={gateway}
                         uid={identity.uid}
                         language={language}
+                      />
+                    </Suspense>
+                  )}
+                {identity.verified &&
+                  !platformRequested &&
+                  !booking &&
+                  section === "ai" && (
+                    <Suspense fallback={<p role="status">Bookwell AI…</p>}>
+                      <AiPanel
+                        key={`${identity.uid}:${language}`}
+                        auth={gateway}
+                        uid={identity.uid}
+                        language={language}
+                        onReviewBooking={(clinicSlug, slotId) =>
+                          setBooking({ clinicSlug, slotId })
+                        }
                       />
                     </Suspense>
                   )}

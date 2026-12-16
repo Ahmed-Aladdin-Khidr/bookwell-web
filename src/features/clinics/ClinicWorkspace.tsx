@@ -58,6 +58,7 @@ export function ClinicWorkspace({
   clinics,
   create,
   onCreated,
+  renderAi,
   renderTeam,
   renderDirectory,
   renderAvailability,
@@ -66,6 +67,7 @@ export function ClinicWorkspace({
   renderCalendly,
   calendlyReturnClinicId,
 }: {
+  renderAi?: (clinic: ClinicMembership) => ReactNode;
   renderTeam?: (clinicId: number) => ReactNode;
   renderDirectory?: (clinic: ClinicMembership) => ReactNode;
   renderAvailability?: (clinic: ClinicMembership) => ReactNode;
@@ -112,6 +114,20 @@ export function ClinicWorkspace({
                       : t.patient}
               </span>
               <bdi>{clinic.timezone}</bdi>
+              {(clinic.isOwner ||
+                ["practitioner", "dentist", "receptionist"].includes(
+                  clinic.role,
+                )) &&
+                renderAi && (
+                  <details>
+                    <summary>
+                      {language === "ar"
+                        ? "مساعد AI للعيادة"
+                        : "Clinic AI assistant"}
+                    </summary>
+                    <LazyClinicSection render={() => renderAi(clinic)} />
+                  </details>
+                )}
               {(clinic.isOwner ||
                 ["practitioner", "dentist", "receptionist"].includes(
                   clinic.role,
