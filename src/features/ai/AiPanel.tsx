@@ -255,6 +255,17 @@ export function AiPanel({
                   </a>
                 ))}
             </details>
+            <a
+              href={
+                language === "ar"
+                  ? "https://aladdinpop.com/ar/contact/"
+                  : "https://aladdinpop.com/contact/"
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("Discuss a private business agent", "ناقش وكيلًا خاصًا بعملك")}
+            </a>
             <p className="muted">
               {t(
                 "Google App Check verifies app or browser signals to protect usage. Account limits apply across IP and VPN changes.",
