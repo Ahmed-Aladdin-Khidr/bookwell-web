@@ -4,6 +4,7 @@
 /ar/app /ar/app/ 302
 /app/assets/* /assets/:splat 200
 /app/brand/* /brand/:splat 200
+/app/install/* /install/:splat 200
 /app/manifest.webmanifest /manifest.webmanifest 200
 /app/* /index.html 200
 /ar/app/* /index.html 200
