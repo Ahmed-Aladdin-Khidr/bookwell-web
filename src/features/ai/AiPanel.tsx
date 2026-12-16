@@ -270,6 +270,20 @@ export function AiPanel({
             >
               {t("Discuss a private business agent", "ناقش وكيلًا خاصًا بعملك")}
             </a>
+            <details>
+              <summary>
+                {t(
+                  "Private assistant or feedback?",
+                  "مساعد خاص أو اقتراح للتحسين؟",
+                )}
+              </summary>
+              <p className="muted">
+                {t(
+                  "Clinic owner? Contact Ahmed to discuss a private AI assistant or supporting its development. This app currently uses the disclosed cloud providers; private hosting is a separate project. Ideas or bugs? Get in touch—your feedback helps improve Bookwell.",
+                  "هل تدير عيادة؟ تواصل مع أحمد لمناقشة مساعد ذكاء اصطناعي خاص أو دعم تطويره. يستخدم هذا التطبيق حاليًا المزوّدين السحابيين الموضّحين؛ والاستضافة الخاصة مشروع مستقل. لديك فكرة أو بلاغ عن خلل؟ يسعدنا تواصلك لتحسين Bookwell.",
+                )}
+              </p>
+            </details>
             <p className="muted">
               {t(
                 "Google App Check verifies app or browser signals to protect usage. Account limits apply across IP and VPN changes.",
