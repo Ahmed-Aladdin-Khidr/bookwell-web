@@ -4,6 +4,7 @@ import type { AuthGateway } from "../../core/auth/gateway";
 import type { Language } from "../../core/i18n/messages";
 import { SlotList } from "../availability/presentation/SlotList";
 import {
+  AiUsageLimitedError,
   hostedAiClient,
   clinicCampaignUrl,
   permittedSource,
@@ -43,7 +44,7 @@ export function AiPanel({
     [day, setDay] = useState(""),
     [linkLanguage, setLinkLanguage] = useState<Language>(language),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(false),
+    [error, setError] = useState<"limited" | "unavailable" | null>(null),
     [copied, setCopied] = useState(false),
     [schedule, setSchedule] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null),
@@ -53,6 +54,7 @@ export function AiPanel({
     request.current?.abort();
     lock.current = false;
     setBusy(false);
+    setError(null);
     setAdult(false);
     setReply("");
     setConfig(null);
@@ -81,11 +83,14 @@ export function AiPanel({
     const control = new AbortController();
     request.current = control;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
       await operation(control.signal);
-    } catch {
-      if (!control.signal.aborted) setError(true);
+    } catch (failure) {
+      if (!control.signal.aborted)
+        setError(
+          failure instanceof AiUsageLimitedError ? "limited" : "unavailable",
+        );
     } finally {
       if (!control.signal.aborted) {
         setBusy(false);
@@ -519,10 +524,15 @@ export function AiPanel({
       )}
       {error && (
         <p role="alert">
-          {t(
-            "The assistant is temporarily unavailable. Your booking screens remain available. No automatic retry was made.",
-            "المساعد غير متاح مؤقتًا. يمكنك استخدام شاشات الحجز. لم تتم إعادة الطلب تلقائيًا.",
-          )}
+          {error === "limited"
+            ? t(
+                "AI usage limit reached. Try again later; you can keep booking directly. No automatic retry was made.",
+                "تم بلوغ حد استخدام الذكاء الاصطناعي. حاول لاحقًا؛ يمكنك متابعة الحجز مباشرة. لم تتم إعادة الطلب تلقائيًا.",
+              )
+            : t(
+                "The assistant is temporarily unavailable. Your booking screens remain available. No automatic retry was made.",
+                "المساعد غير متاح مؤقتًا. يمكنك استخدام شاشات الحجز. لم تتم إعادة الطلب تلقائيًا.",
+              )}
         </p>
       )}
     </section>

@@ -12,7 +12,7 @@ import {
   type PublicSlot,
 } from "@aladdin/bookwell-contract/client";
 import { AiPanel } from "./AiPanel";
-import type { AiClient, AiView } from "./client";
+import { AiUsageLimitedError, type AiClient, type AiView } from "./client";
 import type { AuthGateway } from "../../core/auth/gateway";
 afterEach(cleanup);
 const disclosure = AiProviderDisclosureFromJSON({
@@ -156,4 +156,31 @@ describe("reviewed AI proposals", () => {
     );
     expect(screen.queryByText("OLD RESULT")).not.toBeInTheDocument();
   });
+});
+
+it("shows an Arabic usage-limit message without retrying or applying a proposal", async () => {
+  const c = client({ component: "language_choice" });
+  c.submit = vi.fn(async () => {
+    throw new AiUsageLimitedError();
+  });
+  const review = vi.fn();
+  render(
+    <AiPanel
+      auth={auth}
+      uid="fixture"
+      language="ar"
+      client={c}
+      onReviewBooking={review}
+    />,
+  );
+  await open(true);
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "Please book" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "إرسال" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "تم بلوغ حد استخدام الذكاء الاصطناعي",
+  );
+  expect(c.submit).toHaveBeenCalledTimes(1);
+  expect(review).not.toHaveBeenCalled();
 });

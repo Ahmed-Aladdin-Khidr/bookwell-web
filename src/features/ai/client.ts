@@ -11,6 +11,11 @@ import type {
 import type { AuthGateway } from "../../core/auth/gateway";
 import type { Language } from "../../core/i18n/messages";
 import { isClinicSlug } from "../directory/routes";
+export class AiUsageLimitedError extends Error {
+  constructor() {
+    super("ai_usage_limited");
+  }
+}
 export type AiView =
   | {
       component: "clinic_results";
@@ -129,6 +134,7 @@ export function hostedAiClient(
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       },
     );
+    if (response.status === 429) throw new AiUsageLimitedError();
     if (!response.ok) throw Error("ai_temporarily_unavailable");
     return response.json();
   }
