@@ -191,7 +191,7 @@ export function AuthScreen({
       auth={gateway}
       uid={workspace && identity ? identity.uid : null}
     >
-      <div className="app-shell">
+      <div className={workspace ? "app-shell signed-shell" : "app-shell"}>
         <a className="skip-link" href="#main">
           {workspace
             ? language === "en"
@@ -217,7 +217,7 @@ export function AuthScreen({
             />
             Bookwell
           </a>
-          {onBack && (
+          {onBack && !workspace && (
             <button
               type="button"
               className="header-back"
@@ -256,18 +256,30 @@ export function AuthScreen({
                     : t.workspace}
               </h1>
               <nav aria-label={t.workspaceNav}>
+                {onBack && !platformRequested && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    data-tab="home"
+                    onClick={onBack}
+                  >
+                    {language === "ar" ? "الرئيسية" : "Home"}
+                  </button>
+                )}
                 {platformRequested && (
                   <a href={appPath(language)}>
                     {language === "ar" ? "مساحة العمل" : "Workspace"}
                   </a>
                 )}
-                <a
-                  data-guide="clinics"
-                  className="browse-link"
-                  href={appPath(language, "clinics/")}
-                >
-                  {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
-                </a>
+                {purpose !== "patient_ai" && (
+                  <a
+                    data-guide="clinics"
+                    className="browse-link"
+                    href={appPath(language, "clinics/")}
+                  >
+                    {language === "ar" ? "تصفح العيادات" : "Browse clinics"}
+                  </a>
+                )}
                 {purpose !== "patient_ai" &&
                   !platformRequested &&
                   !booking &&
@@ -292,13 +304,15 @@ export function AuthScreen({
                       className="secondary"
                       aria-expanded={settingsOpen}
                       data-guide="account"
+                      data-tab="account"
+                      aria-label={t.account}
                       aria-controls="account-settings"
                       onClick={() => {
                         setSection("workspace");
                         setSettingsOpen((value) => !value);
                       }}
                     >
-                      {t.account}
+                      {language === "ar" ? "حسابي" : "Account"}
                     </button>
                   )}
                 {!platformRequested &&
@@ -309,26 +323,32 @@ export function AuthScreen({
                         <button
                           type="button"
                           className="secondary"
+                          data-tab="ai"
+                          aria-label={
+                            language === "ar" ? "مساعد AI" : "AI assistant"
+                          }
                           aria-pressed={section === "ai"}
                           onClick={() => {
                             setSettingsOpen(false);
                             setSection("ai");
                           }}
                         >
-                          {language === "ar" ? "مساعد AI" : "AI assistant"}
+                          {language === "ar" ? "المساعد" : "Assistant"}
                         </button>
                       )}
                       <button
                         className="secondary"
                         type="button"
                         data-guide="appointments"
+                        data-tab="visits"
+                        aria-label={appointmentCopy[language].title}
                         aria-pressed={section === "appointments"}
                         onClick={() => {
                           setSettingsOpen(false);
                           setSection("appointments");
                         }}
                       >
-                        {appointmentCopy[language].title}
+                        {language === "ar" ? "المواعيد" : "Visits"}
                       </button>
                       {identity.verified && (
                         <span data-guide="notifications">

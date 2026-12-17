@@ -48,7 +48,8 @@ export function AiPanel({
     [busy, setBusy] = useState(false),
     [error, setError] = useState<"limited" | "unavailable" | null>(null),
     [copied, setCopied] = useState(false),
-    [schedule, setSchedule] = useState<string | null>(null);
+    [schedule, setSchedule] = useState<string | null>(null),
+    [asked, setAsked] = useState("");
   const draftOwner = useRef(uid);
   const request = useRef<AbortController | null>(null),
     lock = useRef(false);
@@ -66,6 +67,7 @@ export function AiPanel({
     draftOwner.current = uid;
     setSchedule(null);
     setCopied(false);
+    setAsked("");
     return () => request.current?.abort();
   }, [client, uid, language, clinic?.clinicId]);
   function show(next: AiView) {
@@ -205,7 +207,11 @@ export function AiPanel({
         </>
       ) : (
         <>
-          <aside className="ai-privacy">
+          <details className="ai-privacy" open={!asked}>
+            <summary>
+              {t("AI provider", "مزود الذكاء الاصطناعي")}:{" "}
+              {disclosure!.providerName}
+            </summary>
             <strong>{disclosure!.providerName}</strong>
             <p>
               <bdi>{disclosure!.modelName}</bdi>
@@ -290,7 +296,12 @@ export function AiPanel({
                 "يتحقق Google App Check من إشارات التطبيق أو المتصفح لحماية الاستخدام. تسري حدود الحساب عبر تغييرات عنوان الشبكة وVPN.",
               )}
             </p>
-          </aside>
+          </details>
+          {asked && (
+            <p className="ai-asked" dir="auto">
+              {asked}
+            </p>
+          )}
           {view && (
             <article
               className="ai-proposal"
@@ -511,12 +522,14 @@ export function AiPanel({
           )}
           {schedule && renderSchedule?.(schedule)}
           <form
+            className="ai-composer"
             onSubmit={(e) => {
               e.preventDefault();
               const text = message.trim();
               if (text)
                 void run(async (signal) => {
                   setView(null);
+                  setAsked(text);
                   const next = await client.submit(
                     text,
                     reply || undefined,
