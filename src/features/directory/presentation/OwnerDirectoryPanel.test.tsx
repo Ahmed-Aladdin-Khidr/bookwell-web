@@ -56,7 +56,11 @@ it("starts with no inherited account or clinic details and requires fresh public
     {
       published: true,
       confirmPublic: true,
-      profile: { ...profile, name: profile.name + " edited" },
+      profile: {
+        ...profile,
+        name: profile.name + " edited",
+        additionalPublicPhones: new Set(),
+      },
     },
     expect.any(AbortSignal),
   );
@@ -72,7 +76,14 @@ it("saves a private draft without publication consent and normalizes Arabic and 
   await actor.click(screen.getByRole("button", { name: "Save privately" }));
   expect(client.save).toHaveBeenCalledWith(
     7,
-    { published: false, profile: { ...profile, publicPhone: "+20 123" } },
+    {
+      published: false,
+      profile: {
+        ...profile,
+        publicPhone: "+20 123",
+        additionalPublicPhones: new Set(),
+      },
+    },
     expect.any(AbortSignal),
   );
   expect(await screen.findByRole("status")).toHaveTextContent(
@@ -139,4 +150,33 @@ it("uses the shared contract to reject an invalid public telephone without sendi
     "valid public phone",
   );
   expect(client.save).not.toHaveBeenCalled();
+});
+it("publishes additional numbers deliberately and clears them when removed", async () => {
+  const { client, actor } = setup();
+  await screen.findByLabelText("Public clinic name");
+  await actor.click(screen.getByRole("button", { name: "Add another number" }));
+  await actor.type(
+    screen.getByLabelText("Additional clinic phone 1"),
+    "+٢٠ ٤٥٦",
+  );
+  await actor.click(screen.getByRole("button", { name: "Save privately" }));
+  expect(client.save).toHaveBeenLastCalledWith(
+    7,
+    {
+      published: false,
+      profile: { ...profile, additionalPublicPhones: new Set(["+20 456"]) },
+    },
+    expect.any(AbortSignal),
+  );
+  await screen.findByText("Profile saved privately.");
+  await actor.click(screen.getByRole("button", { name: "Remove phone 1" }));
+  await actor.click(screen.getByRole("button", { name: "Save privately" }));
+  expect(client.save).toHaveBeenLastCalledWith(
+    7,
+    {
+      published: false,
+      profile: { ...profile, additionalPublicPhones: new Set() },
+    },
+    expect.any(AbortSignal),
+  );
 });

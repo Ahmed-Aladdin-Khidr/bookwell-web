@@ -1,3 +1,4 @@
+import { ClinicPhones } from "../../directory/presentation/ClinicPhones";
 import {
   patientContact,
   type PatientContact,
@@ -215,6 +216,7 @@ export function BookingPanel({
           <p>
             {formatSlotTime(result.startsAt, result.clinic.timezone, language)}
           </p>
+          <ClinicPhones profile={result.clinic} language={language} />
           <p>{t[result.status]}</p>
         </>
       ) : (
@@ -232,6 +234,10 @@ export function BookingPanel({
                   ? preview.clinic.profile.locationAr
                   : preview.clinic.profile.location}
               </p>
+              <ClinicPhones
+                profile={preview.clinic.profile}
+                language={language}
+              />
               <p>
                 {language === "ar" && preview.slot.publicNameAr
                   ? preview.slot.publicNameAr

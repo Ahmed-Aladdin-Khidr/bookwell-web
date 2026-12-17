@@ -1,3 +1,9 @@
+import {
+  additionalClinicPhones,
+  publicClinicPhones,
+  normalizePublicPhone,
+} from "../domain/public-phones";
+export { normalizePublicPhone } from "../domain/public-phones";
 import { useUsageScreen } from "../../../core/analytics/use-screen";
 import { startUsageAction, safeOutcome } from "../../../core/analytics/actions";
 import { useEffect, useRef, useState } from "react";
@@ -22,12 +28,7 @@ export const emptyPublicProfile = (): DirectoryProfile => ({
   publicPhone: "",
   publicEmail: "",
 });
-export function normalizePublicPhone(value: string) {
-  return value
-    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660))
-    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0))
-    .trim();
-}
+
 export function OwnerDirectoryPanel({
   clinicId,
   clinicName,
@@ -43,6 +44,7 @@ export function OwnerDirectoryPanel({
 }) {
   useUsageScreen("clinic_publication");
   const t = ownerCopy[language];
+  const [extraPhones, setExtraPhones] = useState<string[]>([]);
   const [draft, setDraft] = useState(emptyPublicProfile),
     [published, setPublished] = useState(false),
     [loading, setLoading] = useState(true),
@@ -70,6 +72,9 @@ export function OwnerDirectoryPanel({
       .then((result) => {
         if (!controller.signal.aborted) {
           setDraft(result.profile ?? emptyPublicProfile());
+          setExtraPhones(
+            Array.from(result.profile?.additionalPublicPhones ?? []),
+          );
           setPublished(result.published);
         }
       })
@@ -102,19 +107,57 @@ export function OwnerDirectoryPanel({
       finish("validation");
       return;
     }
-    const profile = Object.fromEntries(
-      Object.entries(draft).map(([k, v]) => [
-        k,
-        k === "publicPhone" ? normalizePublicPhone(v) : v.trim(),
-      ]),
-    ) as unknown as DirectoryProfile;
+    if (
+      kind !== "withdraw" &&
+      extraPhones
+        .map(normalizePublicPhone)
+        .some(
+          (phone) =>
+            phone !== "" && !/^(?=.*[0-9])[0-9+() .-]{1,30}$/.test(phone),
+        )
+    ) {
+      setFeedback("invalid");
+      finish("validation");
+      return;
+    }
+    const profile = {
+      ...Object.fromEntries(
+        Object.entries(draft)
+          .filter(([key]) => key !== "additionalPublicPhones")
+          .map(([k, v]) => [
+            k,
+            Array.isArray(v)
+              ? v
+              : k === "publicPhone"
+                ? normalizePublicPhone(v)
+                : v.trim(),
+          ]),
+      ),
+      additionalPublicPhones: new Set(
+        additionalClinicPhones(draft.publicPhone, extraPhones),
+      ),
+    } as DirectoryProfile;
     const input: DirectoryUpdate =
       kind === "withdraw"
         ? { published: false }
         : kind === "publish"
           ? { published: true, profile, confirmPublic: true }
           : { published: false, profile };
-    if (!validateUpdate(input)) {
+    if (
+      !validateUpdate({
+        ...input,
+        ...(input.profile
+          ? {
+              profile: {
+                ...input.profile,
+                additionalPublicPhones: Array.from(
+                  input.profile.additionalPublicPhones ?? [],
+                ),
+              },
+            }
+          : {}),
+      })
+    ) {
       finish("validation");
       setFeedback("invalid");
       return;
@@ -129,7 +172,14 @@ export function OwnerDirectoryPanel({
       if (!controller.signal.aborted) {
         finish("success");
         setPublished(result.published);
-        if (input.profile) setDraft(result.profile ?? input.profile);
+        if (input.profile) {
+          setDraft(result.profile ?? input.profile);
+          setExtraPhones(
+            Array.from(
+              (result.profile ?? input.profile).additionalPublicPhones ?? [],
+            ),
+          );
+        }
         setConsent(false);
         setConfirm(false);
         setFeedback(
@@ -149,7 +199,7 @@ export function OwnerDirectoryPanel({
     }
   }
   function field(
-    key: keyof DirectoryProfile,
+    key: Exclude<keyof DirectoryProfile, "additionalPublicPhones">,
     label: string,
     options: { required?: boolean; max: number; type?: string; area?: boolean },
   ) {
@@ -227,6 +277,68 @@ export function OwnerDirectoryPanel({
         {field("description", t.description, { max: 1200, area: true })}
         {field("publicPhone", t.publicPhone, { max: 30, type: "tel" })}
         <p className="hint">{t.phoneHelp}</p>
+        <fieldset className="clinic-extra-phones">
+          <legend>
+            {language === "ar"
+              ? "أرقام عامة إضافية للعيادة"
+              : "Additional public clinic numbers"}
+          </legend>
+          {extraPhones.map((phone, index) => (
+            <div className="public-profile-field" key={index}>
+              <label htmlFor={`public-extra-${clinicId}-${index}`}>
+                {language === "ar"
+                  ? "هاتف إضافي للعيادة"
+                  : "Additional clinic phone"}{" "}
+                {index + 1}
+              </label>
+              <input
+                id={`public-extra-${clinicId}-${index}`}
+                type="tel"
+                dir="ltr"
+                maxLength={30}
+                value={phone}
+                disabled={busy}
+                onChange={(e) => {
+                  setExtraPhones((old) =>
+                    old.map((value, i) =>
+                      i === index ? e.target.value : value,
+                    ),
+                  );
+                  setConsent(false);
+                  setFeedback(null);
+                }}
+              />
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => {
+                  setExtraPhones((old) => old.filter((_, i) => i !== index));
+                  setConsent(false);
+                  setFeedback(null);
+                }}
+              >
+                {language === "ar" ? "حذف الهاتف" : "Remove phone"} {index + 1}
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy || extraPhones.length >= 4}
+            onClick={() => {
+              setExtraPhones((old) => [...old, ""]);
+              setConsent(false);
+            }}
+          >
+            {language === "ar" ? "إضافة رقم آخر" : "Add another number"}
+          </button>
+          <p className="hint">
+            {language === "ar"
+              ? "رقم أساسي وأربعة أرقام إضافية كحد أقصى. تُعرض للمرضى عند النشر."
+              : "One primary and up to four additional numbers. Patients see them when you publish."}
+          </p>
+        </fieldset>
         {field("publicEmail", t.publicEmail, { max: 254, type: "email" })}
         <details>
           <summary>{t.translations}</summary>
@@ -254,11 +366,14 @@ export function OwnerDirectoryPanel({
                   ? draft.locationAr
                   : draft.location}
               </p>
-              {draft.publicPhone && (
-                <p>
-                  <bdi>{draft.publicPhone}</bdi>
+              {publicClinicPhones({
+                ...draft,
+                additionalPublicPhones: extraPhones,
+              }).map((phone) => (
+                <p key={phone}>
+                  <bdi>{phone}</bdi>
                 </p>
-              )}
+              ))}
               {draft.publicEmail && (
                 <p>
                   <bdi>{draft.publicEmail}</bdi>

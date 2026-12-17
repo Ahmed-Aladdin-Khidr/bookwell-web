@@ -1,3 +1,5 @@
+import { ClinicPhones } from "./ClinicPhones";
+import { publicClinicPhones } from "../domain/public-phones";
 import { publicEmailHref } from "./contact-link";
 import { useUsageScreen } from "../../../core/analytics/use-screen";
 import {
@@ -486,17 +488,10 @@ function ClinicProfile({
               {translated(language, p.description, p.descriptionAr)}
             </p>
           )}
-          {(p.publicEmail || p.publicPhone) && (
+          {(p.publicEmail || publicClinicPhones(p).length > 0) && (
             <section className="clinic-contact" aria-label={t.contact}>
               <h2>{t.contact}</h2>
-              {p.publicPhone && (
-                <p>
-                  {t.phone}:{" "}
-                  <a href={`tel:${p.publicPhone.replace(/[ ().-]/g, "")}`}>
-                    <bdi>{p.publicPhone}</bdi>
-                  </a>
-                </p>
-              )}
+              <ClinicPhones profile={p} language={language} />
               {p.publicEmail && (
                 <p>
                   {t.email}:{" "}

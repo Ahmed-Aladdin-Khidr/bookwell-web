@@ -1,3 +1,4 @@
+import { ClinicPhones } from "../../directory/presentation/ClinicPhones";
 import { videoCopy } from "../../video/presentation/messages";
 const VideoPanel = lazy(() =>
   import("../../video/presentation/VideoPanel").then((module) => ({
@@ -255,14 +256,10 @@ export function AppointmentsPanel({
                 ? item.clinic.locationAr
                 : item.clinic.location}
             </p>
-            {(item.clinic.publicPhone || item.clinic.publicEmail) && (
+            <ClinicPhones profile={item.clinic} language={language} />
+            {item.clinic.publicEmail && (
               <p>
-                {t.contact}:{" "}
-                <bdi>
-                  {[item.clinic.publicPhone, item.clinic.publicEmail]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </bdi>
+                {t.contact}: <bdi>{item.clinic.publicEmail}</bdi>
               </p>
             )}
             {!item.practitionerAvailable &&
