@@ -1869,3 +1869,248 @@ main.workspace-main {
     gap: 6px;
   }
 }
+
+/* Signed-in shell: tabs on phones, side bar on desktop, like the mobile app. */
+.signed-shell .workspace-heading {
+  display: contents;
+}
+.signed-shell .workspace-heading h1 {
+  font-size: 1.5rem;
+  margin: 0 0 16px;
+}
+.signed-shell main.workspace-main {
+  padding-block: 8px 32px;
+}
+.signed-shell .workspace-heading nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: auto;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #dce8e2;
+  overflow-x: auto;
+}
+.signed-shell .workspace-heading nav > :not(aside) {
+  flex: 1 1 0;
+  min-width: 58px;
+}
+.signed-shell .workspace-heading nav > :is(button, a),
+.signed-shell .workspace-heading nav > span > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  background: transparent;
+  border-color: transparent;
+  color: #526c70;
+}
+.signed-shell
+  .workspace-heading
+  nav
+  :is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: #e4f2ed;
+  color: #12574f;
+}
+.signed-shell {
+  padding-bottom: 96px;
+}
+@media (min-width: 900px) {
+  .signed-shell {
+    padding-bottom: 0;
+  }
+  .signed-shell main.workspace-main {
+    padding-inline-start: 232px;
+    position: relative;
+  }
+  .signed-shell .workspace-heading nav {
+    position: absolute;
+    inset-inline: 0 auto;
+    top: 8px;
+    bottom: auto;
+    flex-direction: column;
+    gap: 4px;
+    width: 208px;
+    padding: 10px;
+    border: 1px solid #dce8e2;
+    border-radius: 16px;
+    overflow: visible;
+  }
+  .signed-shell .workspace-heading nav > :not(aside) {
+    flex: none;
+  }
+  .signed-shell .workspace-heading nav > :is(button, a),
+  .signed-shell .workspace-heading nav > span > button {
+    justify-content: flex-start;
+    padding-inline: 14px;
+    font-size: 1rem;
+  }
+}
+
+/* Assistant: one readable column with the composer last, as in the app. */
+.ai-assistant {
+  max-width: 720px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-assistant > header {
+  display: block;
+  min-height: 0;
+}
+.ai-assistant > header h2 {
+  margin: 4px 0;
+}
+.ai-assistant > header p {
+  margin: 0;
+  color: #526c70;
+}
+.ai-assistant .ai-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.ai-assistant .ai-check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.ai-privacy,
+.ai-proposal,
+.ai-composer {
+  background: #fff;
+  border: 1px solid #dce8e2;
+  border-radius: 16px;
+  padding: 16px;
+}
+.ai-privacy > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-asked {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: #176b64;
+  color: #fff;
+}
+.ai-composer {
+  display: grid;
+  gap: 10px;
+}
+.ai-composer label {
+  display: grid;
+  gap: 6px;
+}
+.ai-composer textarea {
+  width: 100%;
+  min-height: 72px;
+}
+.ai-composer button[type="submit"] {
+  width: 100%;
+}
+
+.signed-shell .workspace-heading nav > :is(button, a)::before,
+.signed-shell .workspace-heading nav > span > button::before {
+  content: "•";
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.signed-shell .workspace-heading nav [data-tab="home"]::before {
+  content: "⌂";
+}
+.signed-shell .workspace-heading nav [data-tab="ai"]::before {
+  content: "✦";
+}
+.signed-shell .workspace-heading nav [data-tab="visits"]::before {
+  content: "▦";
+}
+.signed-shell .workspace-heading nav [data-tab="account"]::before {
+  content: "◉";
+}
+.signed-shell
+  .workspace-heading
+  nav
+  [data-guide="notifications"]
+  button::before {
+  content: "♢";
+}
+.signed-shell .workspace-heading nav > :is(button, a),
+.signed-shell .workspace-heading nav > span > button {
+  flex-direction: column;
+  gap: 3px;
+}
+@media (min-width: 900px) {
+  .signed-shell .workspace-heading nav > :is(button, a),
+  .signed-shell .workspace-heading nav > span > button {
+    flex-direction: row;
+    gap: 10px;
+  }
+}
+.ai-composer label {
+  margin: 0;
+}
+.ai-composer :is(select, textarea) {
+  margin: 0;
+}
+.ai-composer label:first-of-type {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.nav-short {
+  display: none;
+}
+@media (max-width: 899px) {
+  .signed-shell nav .nav-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .signed-shell nav .nav-short {
+    display: inline;
+  }
+}
+/* The assistant has its own title. */
+.signed-shell main:has(.ai-assistant) .workspace-heading h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 900px) {
+  .signed-shell .workspace-heading nav .notification-nav {
+    justify-content: flex-start;
+    padding-inline: 14px;
+  }
+  .signed-shell .workspace-heading nav .nav-long {
+    margin: 0;
+  }
+}
+@media (max-width: 360px) {
+  .signed-shell .workspace-heading nav > :is(button, a),
+  .signed-shell .workspace-heading nav > span > button {
+    font-size: 0.7rem;
+    padding-inline: 1px;
+  }
+}

@@ -98,7 +98,10 @@ export function NotificationNavButton({
       aria-pressed={selected}
       onClick={onClick}
     >
-      {ar ? "الإشعارات" : "Notifications"}
+      <span className="nav-long">{ar ? "الإشعارات" : "Notifications"}</span>
+      <span className="nav-short" aria-hidden="true">
+        {ar ? "تنبيهات" : "Alerts"}
+      </span>
       {count > 0 && (
         <span
           className="notification-badge"
