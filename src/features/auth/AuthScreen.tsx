@@ -46,6 +46,7 @@ export function AuthScreen({
   booking: initialBooking = null,
   platformRequested = false,
   notificationRequested = false,
+  onBack,
 }: {
   purpose?: "patient_ai" | "clinic_management" | "appointments";
   initialAiMessage?: string;
@@ -57,6 +58,7 @@ export function AuthScreen({
   booking?: BookingIntent;
   platformRequested?: boolean;
   notificationRequested?: boolean;
+  onBack?: () => void;
 }) {
   const [invitation, setInvitation] = useState(initialInvitation);
   const [booking, setBooking] = useState(initialBooking);
@@ -215,6 +217,19 @@ export function AuthScreen({
             />
             Bookwell
           </a>
+          {onBack && (
+            <button
+              type="button"
+              className="header-back"
+              onClick={onBack}
+              aria-label={
+                language === "ar" ? "العودة إلى الحجز" : "Back to booking"
+              }
+            >
+              <span aria-hidden="true">{language === "ar" ? "→" : "←"}</span>{" "}
+              {language === "ar" ? "رجوع" : "Back"}
+            </button>
+          )}
           <button
             className="language"
             onClick={() => {

@@ -15,6 +15,7 @@ export default function AuthEntry({
   booking,
   platformRequested = false,
   notificationRequested = false,
+  onBack,
 }: {
   purpose?: "patient_ai" | "clinic_management" | "appointments";
   initialAiMessage?: string;
@@ -25,9 +26,11 @@ export default function AuthEntry({
   booking: BookingIntent;
   platformRequested?: boolean;
   notificationRequested?: boolean;
+  onBack?: () => void;
 }) {
   return (
     <AuthScreen
+      onBack={onBack}
       purpose={purpose}
       initialAiMessage={initialAiMessage}
       initialPatientContact={initialPatientContact}

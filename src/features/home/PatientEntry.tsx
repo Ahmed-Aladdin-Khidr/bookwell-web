@@ -45,15 +45,9 @@ export function PatientEntry() {
   if (destination !== "home")
     return (
       <>
-        <button
-          className="patient-back"
-          type="button"
-          onClick={() => setDestination("home")}
-        >
-          {t("Back to booking", "العودة إلى الحجز")}
-        </button>
         <Suspense fallback={<p role="status">Bookwell…</p>}>
           <AuthEntry
+            onBack={() => setDestination("home")}
             invitation={null}
             booking={null}
             purpose={destination}
