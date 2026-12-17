@@ -1837,4 +1837,12 @@ main.workspace-main {
   }
 }
 
-.office-desk .patient-call { display:inline-flex; align-items:center; min-height:44px; padding-inline:1rem; border:1px solid #19746e; border-radius:.7rem; text-decoration:none; }
+.office-desk .patient-call {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid #19746e;
+  border-radius: 0.7rem;
+  text-decoration: none;
+}

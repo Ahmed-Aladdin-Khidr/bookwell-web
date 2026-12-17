@@ -53,7 +53,10 @@ it("uses the expected UID token and sends only explicit presence on the private 
       appointment.id +
       "/check-in",
   );
-  expect(JSON.parse(options.body as string)).toEqual({ confirmPresent: true, patientPhone: "+12025550100" });
+  expect(JSON.parse(options.body as string)).toEqual({
+    confirmPresent: true,
+    patientPhone: "+12025550100",
+  });
   expect(options).toMatchObject({
     credentials: "omit",
     redirect: "error",

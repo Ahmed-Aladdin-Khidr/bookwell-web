@@ -446,9 +446,19 @@ function DeskSession({
             : ""}
         </p>
         <div className="appointment-actions">
-          {operate && row.status === "cancelled" && /^\+?[0-9]{6,15}$/.test(normalizeContactPhone(row.phone) ?? row.phone.replace(/[\s()\-]/g,"")) && (
-            <a className="patient-call" href={`tel:${normalizeContactPhone(row.phone) ?? row.phone.replace(/[\s()\-]/g,"")}`}>{t("Call patient", "الاتصال بالمريض")}</a>
-          )}
+          {operate &&
+            row.status === "cancelled" &&
+            /^\+?[0-9]{6,15}$/.test(
+              normalizeContactPhone(row.phone) ??
+                row.phone.replace(/[\s()\-]/g, ""),
+            ) && (
+              <a
+                className="patient-call"
+                href={`tel:${normalizeContactPhone(row.phone) ?? row.phone.replace(/[\s()\-]/g, "")}`}
+              >
+                {t("Call patient", "الاتصال بالمريض")}
+              </a>
+            )}
           {operate && row.status === "scheduled" && (
             <>
               <button
