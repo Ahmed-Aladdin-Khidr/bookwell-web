@@ -1,3 +1,7 @@
+import {
+  patientContact,
+  type PatientContact,
+} from "../../patient-contact/contact";
 import { appointmentActionOutcome } from "../domain/action-outcome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -26,6 +30,7 @@ export function BookingPanel({
   onDismiss,
   client: supplied,
   profileClient: suppliedProfile,
+  initialContact,
 }: {
   auth: AuthGateway;
   uid: string;
@@ -34,6 +39,7 @@ export function BookingPanel({
   onDismiss: () => void;
   client?: AppointmentGateway;
   profileClient?: AccountGateway;
+  initialContact?: PatientContact;
 }) {
   const client = useMemo(
     () => supplied ?? appointmentGateway(auth, uid),
@@ -78,8 +84,8 @@ export function BookingPanel({
       .then(([account, details]) => {
         if (controller.signal.aborted) return;
         setProfile(account.user);
-        setName(account.user.name);
-        setPhone(account.user.phone);
+        setName(initialContact?.name ?? account.user.name);
+        setPhone(initialContact?.phone ?? account.user.phone);
         setPreview(details);
       })
       .catch((error) => {
@@ -102,30 +108,34 @@ export function BookingPanel({
       controller.abort();
       request.current?.abort();
     };
-  }, [client, profileClient, selection.clinicSlug, selection.slotId, attempt]);
+  }, [
+    client,
+    profileClient,
+    selection.clinicSlug,
+    selection.slotId,
+    attempt,
+    initialContact?.name,
+    initialContact?.phone,
+  ]);
   async function book() {
     if (lock.current || !profile || !preview) return;
     const finish = startUsageAction("booking", "book_appointment");
-    if (
-      !consent ||
-      !name.trim() ||
-      name.trim().length > 100 ||
-      phone.trim().length > 30 ||
-      !/^[0-9+() .-]*$/.test(phone.trim())
-    ) {
+    const checked = patientContact({ name, phone });
+    if (!consent || checked.error) {
       setFeedback("validation");
       finish("validation");
       return;
     }
+    const contact = checked.contact;
     lock.current = true;
     setBusy(true);
     setFeedback(null);
     const controller = new AbortController();
     request.current = controller;
     try {
-      if (name.trim() !== profile.name || phone.trim() !== profile.phone) {
+      if (contact.name !== profile.name || contact.phone !== profile.phone) {
         const saved = await profileClient.save(
-          { name: name.trim(), phone: phone.trim(), language },
+          { name: contact.name, phone: contact.phone, language },
           controller.signal,
         );
         if (controller.signal.aborted) {
@@ -137,6 +147,8 @@ export function BookingPanel({
       const appointment = await client.book(
         {
           slotId: selection.slotId,
+          patientName: contact.name,
+          patientPhone: contact.phone,
           confirmClinicAccess: true,
           requestId: requestId.current,
         },
@@ -248,6 +260,7 @@ export function BookingPanel({
               <label>
                 {t.name}
                 <input
+                  required
                   autoComplete="name"
                   value={name}
                   maxLength={100}
@@ -262,6 +275,8 @@ export function BookingPanel({
               <label>
                 {t.phone}
                 <input
+                  required
+                  dir="ltr"
                   type="tel"
                   autoComplete="tel"
                   value={phone}

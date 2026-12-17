@@ -1,3 +1,4 @@
+import { normalizeContactPhone } from "../../patient-contact/contact";
 import type { ReactNode } from "react";
 import { videoCopy } from "../../video/presentation/messages";
 import { appointmentActionOutcome } from "../../appointments/domain/action-outcome";
@@ -77,7 +78,8 @@ export function ReceptionPanel({
       "saved" | "updated" | "failed" | "conflict" | "validation" | null
     >(null),
     [confirm, setConfirm] = useState<string | null>(null),
-    [present, setPresent] = useState(false);
+    [present, setPresent] = useState(false),
+    [deskPhone, setDeskPhone] = useState("");
   const scope = JSON.stringify([
     clinic.clinicId,
     clinic.role,
@@ -98,6 +100,7 @@ export function ReceptionPanel({
     setNotice(null);
     setConfirm(null);
     setPresent(false);
+    setDeskPhone("");
     if (!permitted) {
       setBusy(false);
       setFailure("denied");
@@ -183,6 +186,7 @@ export function ReceptionPanel({
           setNext(null);
           setConfirm(null);
           setPresent(false);
+          setDeskPhone("");
         }
         setFailure(denied ? "denied" : "error");
       }
@@ -196,7 +200,13 @@ export function ReceptionPanel({
   async function checkIn(id: string) {
     if (lock.current || confirm !== id || !canConfirm) return;
     const finish = startUsageAction("clinic", "confirm_arrival");
-    if (!present) {
+    const phone = normalizeContactPhone(deskPhone);
+    const row = items.find((item) => item.appointment.id === id);
+    if (
+      !present ||
+      !phone ||
+      phone !== normalizeContactPhone(row?.patient.phone ?? "")
+    ) {
       setNotice("validation");
       finish("validation");
       return;
@@ -211,6 +221,7 @@ export function ReceptionPanel({
         clinic.clinicId,
         id,
         controller.signal,
+        phone,
       );
       if (!controller.signal.aborted) {
         setItems((old) =>
@@ -218,6 +229,7 @@ export function ReceptionPanel({
         );
         setConfirm(null);
         setPresent(false);
+        setDeskPhone("");
         setNotice(
           updated.appointment.status === "checked_in" &&
             updated.appointment.checkedInAt != null
@@ -238,6 +250,7 @@ export function ReceptionPanel({
           setNext(null);
           setConfirm(null);
           setPresent(false);
+          setDeskPhone("");
           setFailure("denied");
         } else setNotice(outcome === "conflict" ? "conflict" : "failed");
       }
@@ -375,6 +388,19 @@ export function ReceptionPanel({
                 canConfirmCheckIn(item) &&
                 (confirm === appointment.id ? (
                   <div className="cancel-confirmation">
+                    <label>
+                      {language === "ar"
+                        ? "هاتف المريض برمز الدولة"
+                        : "Patient phone with country code"}
+                      <input
+                        type="tel"
+                        dir="ltr"
+                        required
+                        value={deskPhone}
+                        onChange={(event) => setDeskPhone(event.target.value)}
+                        disabled={busy}
+                      />
+                    </label>
                     {notice && <p role="alert">{t[notice]}</p>}
                     <label className="publication-consent">
                       <input
@@ -403,6 +429,7 @@ export function ReceptionPanel({
                         onClick={() => {
                           setConfirm(null);
                           setPresent(false);
+                          setDeskPhone("");
                           setNotice(null);
                         }}
                       >
@@ -417,6 +444,7 @@ export function ReceptionPanel({
                     onClick={() => {
                       setConfirm(appointment.id);
                       setPresent(false);
+                      setDeskPhone("");
                       setNotice(null);
                     }}
                   >

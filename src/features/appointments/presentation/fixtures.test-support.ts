@@ -11,7 +11,7 @@ export const user: User = {
   id: 1,
   email: "synthetic@example.invalid",
   name: "Synthetic patient",
-  phone: "",
+  phone: "+12025550100",
   language: "en",
 };
 export const preview: BookingPreview = {

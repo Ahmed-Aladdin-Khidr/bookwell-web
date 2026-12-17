@@ -39,7 +39,7 @@ it("uses the expected UID token and sends only explicit presence on the private 
     undefined,
     signal,
   );
-  await api.checkIn(7, appointment.id, signal);
+  await api.checkIn(7, appointment.id, signal, "+12025550100");
   expect(accessToken.mock.calls.map((call) => call[0])).toEqual([
     "expected-reception",
     "expected-reception",
@@ -53,7 +53,7 @@ it("uses the expected UID token and sends only explicit presence on the private 
       appointment.id +
       "/check-in",
   );
-  expect(JSON.parse(options.body as string)).toEqual({ confirmPresent: true });
+  expect(JSON.parse(options.body as string)).toEqual({ confirmPresent: true, patientPhone: "+12025550100" });
   expect(options).toMatchObject({
     credentials: "omit",
     redirect: "error",

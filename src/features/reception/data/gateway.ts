@@ -18,6 +18,7 @@ export type ReceptionGateway = {
     clinicId: number,
     appointmentId: string,
     signal: AbortSignal,
+    patientPhone: string,
   ) => Promise<StaffAppointment>;
 };
 export function receptionGateway(
@@ -36,12 +37,12 @@ export function receptionGateway(
           ),
         signal,
       ),
-    checkIn: (clinicId, appointmentId, signal) =>
+    checkIn: (clinicId, appointmentId, signal, patientPhone) =>
       api.confirmAppointmentCheckIn(
         {
           clinicId,
           appointmentId,
-          checkInConfirmation: { confirmPresent: true },
+          checkInConfirmation: { confirmPresent: true, patientPhone },
         },
         { signal },
       ),

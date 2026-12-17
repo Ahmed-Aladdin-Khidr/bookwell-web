@@ -61,6 +61,8 @@ it("requires deliberate contact consent, retains a request identity after uncert
   expect(book.mock.calls[0][0]).toEqual(book.mock.calls[1][0]);
   expect(book.mock.calls[0][0]).toEqual({
     slotId: selection.slotId,
+    patientName: "Updated patient",
+    patientPhone: "+12025550100",
     confirmClinicAccess: true,
     requestId: expect.any(String),
   });
@@ -136,10 +138,18 @@ it("keeps entered details across language changes and clears consent when shared
   const view = render(<BookingPanel {...props} language="en" />);
   await screen.findByLabelText("Full name");
   await userEvent.click(screen.getByRole("checkbox"));
-  await userEvent.type(screen.getByLabelText("Phone (optional)"), "123");
+  await userEvent.clear(
+    screen.getByLabelText("Phone with country code (required)"),
+  );
+  await userEvent.type(
+    screen.getByLabelText("Phone with country code (required)"),
+    "123",
+  );
   expect(screen.getByRole("checkbox")).not.toBeChecked();
   view.rerender(<BookingPanel {...props} language="ar" />);
-  expect(screen.getByLabelText("الهاتف (اختياري)")).toHaveValue("123");
+  expect(screen.getByLabelText("الهاتف برمز الدولة (مطلوب)")).toHaveValue(
+    "123",
+  );
   await waitFor(() =>
     expect(screen.getByLabelText("الاسم الكامل")).toHaveValue(user.name),
   );

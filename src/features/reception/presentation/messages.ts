@@ -21,7 +21,7 @@ export const receptionCopy = {
     confirm: "Confirm check-in",
     keep: "Go back",
     validation:
-      "Verify that the patient is physically present before confirming.",
+      "Enter the matching patient phone and verify physical presence.",
     saved: "Patient checked in.",
     updated: "This appointment has changed. Review its current status.",
     failed:
@@ -52,7 +52,7 @@ export const receptionCopy = {
     presence: "تحققت من أن هذا المريض حاضر فعليًا في العيادة.",
     confirm: "تأكيد تسجيل الوصول",
     keep: "رجوع",
-    validation: "تحقق من حضور المريض فعليًا قبل التأكيد.",
+    validation: "أدخل هاتف المريض المطابق وتحقق من حضوره الفعلي.",
     saved: "تم تسجيل وصول المريض.",
     updated: "تغيّر هذا الموعد. راجع حالته الحالية.",
     failed: "تعذر تأكيد تسجيل الوصول. راجع الموعد وحاول مرة أخرى.",

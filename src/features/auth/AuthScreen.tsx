@@ -1,3 +1,6 @@
+import { defaultAppLanguage } from "../../core/i18n/default-language";
+import type { PatientContact } from "../patient-contact/contact";
+import { PatientContactPrompt } from "../patient-contact/ContactFields";
 import { PatientSessionGate } from "./PatientSessionGate";
 const AiPanel = lazy(() =>
   import("../ai/AiPanel").then((m) => ({ default: m.AiPanel })),
@@ -35,6 +38,8 @@ import { messages, type Language } from "../../core/i18n/messages";
 export function AuthScreen({
   purpose = "clinic_management",
   initialAiMessage = "",
+  initialPatientContact,
+  onPrivateDraftDiscard,
   initialLanguage,
   gateway,
   invitation: initialInvitation = null,
@@ -44,6 +49,8 @@ export function AuthScreen({
 }: {
   purpose?: "patient_ai" | "clinic_management" | "appointments";
   initialAiMessage?: string;
+  initialPatientContact?: PatientContact;
+  onPrivateDraftDiscard?: () => void;
   initialLanguage?: Language;
   gateway: AuthGateway | null;
   invitation?: InvitationIntent;
@@ -67,10 +74,10 @@ export function AuthScreen({
   const [profileVersion, setProfileVersion] = useState(0);
   const [aiDraft, setAiDraft] = useState(initialAiMessage);
   const aiDraftOwner = useRef<string | null>(null);
+  const [contactDraft, setContactDraft] = useState(initialPatientContact);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>(
-    initialLanguage ??
-      (/^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en"),
+    () => initialLanguage ?? defaultAppLanguage(),
   );
   const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signin");
   const [identity, setIdentity] = useState<Identity | null>(null),
@@ -105,6 +112,10 @@ export function AuthScreen({
   const busyLock = useRef(false);
   const t = messages[language];
   const workspace = identity?.verified === true && !loading;
+  const permittedContact =
+    !aiDraftOwner.current || aiDraftOwner.current === identity?.uid
+      ? contactDraft
+      : undefined;
   useEffect(() => {
     setSettingsOpen(false);
     setSection(
@@ -114,10 +125,13 @@ export function AuthScreen({
           ? "appointments"
           : "workspace",
     );
-    if (aiDraftOwner.current && aiDraftOwner.current !== identity?.uid)
+    if (aiDraftOwner.current && aiDraftOwner.current !== identity?.uid) {
       setAiDraft("");
+      setContactDraft(undefined);
+      onPrivateDraftDiscard?.();
+    }
     if (identity?.verified) aiDraftOwner.current = identity.uid;
-  }, [identity?.uid, purpose, identity?.verified]);
+  }, [identity?.uid, purpose, identity?.verified, onPrivateDraftDiscard]);
   useEffect(
     () =>
       gateway?.subscribe((user) => {
@@ -433,6 +447,7 @@ export function AuthScreen({
                       uid={identity.uid}
                       language={language}
                       selection={booking}
+                      initialContact={permittedContact}
                       onDismiss={() => {
                         setBooking(null);
                         setSection("appointments");
@@ -483,7 +498,16 @@ export function AuthScreen({
                 {identity.verified &&
                   !platformRequested &&
                   !booking &&
-                  section === "ai" && (
+                  section === "ai" &&
+                  (purpose !== "clinic_management" && !permittedContact ? (
+                    <PatientContactPrompt
+                      language={language}
+                      onContinue={(contact) => {
+                        aiDraftOwner.current = identity.uid;
+                        setContactDraft(contact);
+                      }}
+                    />
+                  ) : (
                     <Suspense fallback={<p role="status">Bookwell AI…</p>}>
                       <AiPanel
                         initialMessage={aiDraft}
@@ -496,7 +520,7 @@ export function AuthScreen({
                         }
                       />
                     </Suspense>
-                  )}
+                  ))}
                 {identity.verified &&
                   !platformRequested &&
                   !(booking && "slotId" in booking) &&

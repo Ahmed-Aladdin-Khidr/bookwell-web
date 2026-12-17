@@ -35,7 +35,7 @@ function record(
     patient: {
       name: "PRIVATE patient",
       email: "private@example.invalid",
-      phone: "",
+      phone: "+12025550100",
     },
     canManageConsultation,
   };
@@ -87,6 +87,10 @@ it("requires explicit physical presence confirmation and refreshes the staff sna
   );
   await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
   expect(client.act).not.toHaveBeenCalled();
+  await userEvent.type(
+    screen.getByLabelText("Patient phone with country code"),
+    "+12025550100",
+  );
   await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
   await screen.findByText("The appointment was updated.");
@@ -94,6 +98,7 @@ it("requires explicit physical presence confirmation and refreshes the staff sna
     "confirm_arrival",
     appointment.id,
     expect.any(AbortSignal),
+    "+12025550100",
   );
   expect(client.load).toHaveBeenCalledTimes(2);
 });

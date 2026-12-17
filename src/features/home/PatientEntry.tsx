@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { defaultAppLanguage } from "../../core/i18n/default-language";
+import { ContactFields, contactError } from "../patient-contact/ContactFields";
+import {
+  patientContact,
+  type PatientContact,
+  type ContactError,
+} from "../patient-contact/contact";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { Language } from "../../core/i18n/messages";
 import { UsagePreferences } from "../../core/analytics/UsagePreferences";
 import { InstallGuide } from "../install/InstallGuide";
@@ -6,13 +13,24 @@ import { appPath } from "../directory/routes";
 const AuthEntry = lazy(() => import("../auth/AuthEntry"));
 /** Public patient entry. Drafts stay local; sign-in, age and privacy precede Send. */
 export function PatientEntry() {
-  const [language, setLanguage] = useState<Language>(
-    /^\/(?:app\/)?ar\//.test(location.pathname) ? "ar" : "en",
+  const [language, setLanguage] = useState<Language>(() =>
+    defaultAppLanguage(),
   );
   const [destination, setDestination] = useState<
     "home" | "patient_ai" | "clinic_management" | "appointments"
   >("home");
   const [draft, setDraft] = useState("");
+  const [contactInput, setContactInput] = useState({ name: "", phone: "" });
+  const [contactDraft, setContactDraft] = useState<PatientContact>();
+  const [contactFailure, setContactFailure] = useState<ContactError | null>(
+    null,
+  );
+  const discardPrivateDraft = useCallback(() => {
+    setDraft("");
+    setContactInput({ name: "", phone: "" });
+    setContactDraft(undefined);
+    setContactFailure(null);
+  }, []);
   const ar = language === "ar";
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   useEffect(() => {
@@ -41,6 +59,10 @@ export function PatientEntry() {
             purpose={destination}
             initialAiMessage={destination === "patient_ai" ? draft : ""}
             initialLanguage={language}
+            initialPatientContact={
+              destination === "patient_ai" ? contactDraft : undefined
+            }
+            onPrivateDraftDiscard={discardPrivateDraft}
           />
         </Suspense>
       </>
@@ -104,18 +126,37 @@ export function PatientEntry() {
               "ابحث عن عيادة لديها موعد متاح غدًا",
             )}
           />
+          <ContactFields
+            language={language}
+            value={contactInput}
+            onChange={(value) => {
+              setContactInput(value);
+              setContactFailure(null);
+            }}
+          />
+          {contactFailure && (
+            <p role="alert">{contactError(contactFailure, language)}</p>
+          )}
           <button
             type="button"
             className="patient-ai-entry"
-            onClick={() => setDestination("patient_ai")}
+            onClick={() => {
+              const value = patientContact(contactInput);
+              if (value.error) {
+                setContactFailure(value.error);
+                return;
+              }
+              setContactDraft(value.contact);
+              setDestination("patient_ai");
+            }}
           >
             {t("Ask Bookwell AI", "اسأل مساعد Bookwell")}{" "}
             <span aria-hidden="true">{ar ? "←" : "→"}</span>
           </button>
           <p>
             {t(
-              "You review every suggestion. Provider and privacy details appear before sending. Keep health and contact details out of your request.",
-              "تراجع كل اقتراح بنفسك. تظهر معلومات المزوّد والخصوصية قبل الإرسال. لا تكتب معلومات صحية أو بيانات اتصال.",
+              "Your name and phone are for clinic booking, never the AI provider. Provider and privacy details appear before Send. Keep contact and health details out of your message.",
+              "اسمك وهاتفك للحجز مع العيادة، وليس للمزوّد. تظهر معلومات المزوّد والخصوصية قبل الإرسال. لا تكتب بيانات اتصال أو معلومات صحية في رسالتك.",
             )}
           </p>
         </section>

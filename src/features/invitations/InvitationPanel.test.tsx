@@ -49,7 +49,7 @@ function view(client = gateway(), language: "en" | "ar" = "en") {
 it("shows the actual clinic and role without joining until explicit confirmation", async () => {
   const { client, actor, onJoined } = view();
   await screen.findByRole("heading", { name: "Synthetic clinic" });
-  expect(screen.getByText("Your role: Receptionist")).toBeVisible();
+  expect(screen.getByText("Your role: Office assistant")).toBeVisible();
   expect(client.accept).not.toHaveBeenCalled();
   await actor.click(screen.getByRole("button", { name: "Join this clinic" }));
   expect(client.accept).toHaveBeenCalledWith(token, expect.any(AbortSignal));

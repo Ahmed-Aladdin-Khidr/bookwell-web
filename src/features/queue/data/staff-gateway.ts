@@ -18,6 +18,7 @@ export type StaffQueueGateway = {
     action: ClinicalAction,
     appointmentId: string,
     signal: AbortSignal,
+    patientPhone?: string,
   ) => Promise<StaffAppointment>;
 };
 export function staffQueueGateway(
@@ -55,12 +56,18 @@ export function staffQueueGateway(
       }
       return { ...result!, appointments };
     },
-    async act(action, appointmentId, signal) {
+    async act(action, appointmentId, signal, patientPhone) {
       const request = { clinicId, appointmentId };
       const row =
         action === "confirm_arrival"
           ? await reception.confirmAppointmentCheckIn(
-              { ...request, checkInConfirmation: { confirmPresent: true } },
+              {
+                ...request,
+                checkInConfirmation: {
+                  confirmPresent: true,
+                  patientPhone: patientPhone ?? "",
+                },
+              },
               { signal },
             )
           : action === "start_consultation"

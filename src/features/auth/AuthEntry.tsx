@@ -1,3 +1,4 @@
+import type { PatientContact } from "../patient-contact/contact";
 import type { BookingIntent } from "../appointments/intent";
 import { authWithUsage } from "../../core/analytics/auth-gateway";
 import { AuthScreen } from "./AuthScreen";
@@ -7,6 +8,8 @@ const gateway = authWithUsage(firebaseGateway());
 export default function AuthEntry({
   purpose,
   initialAiMessage,
+  initialPatientContact,
+  onPrivateDraftDiscard,
   initialLanguage,
   invitation,
   booking,
@@ -15,6 +18,8 @@ export default function AuthEntry({
 }: {
   purpose?: "patient_ai" | "clinic_management" | "appointments";
   initialAiMessage?: string;
+  initialPatientContact?: PatientContact;
+  onPrivateDraftDiscard?: () => void;
   initialLanguage?: "en" | "ar";
   invitation: InvitationIntent;
   booking: BookingIntent;
@@ -25,6 +30,8 @@ export default function AuthEntry({
     <AuthScreen
       purpose={purpose}
       initialAiMessage={initialAiMessage}
+      initialPatientContact={initialPatientContact}
+      onPrivateDraftDiscard={onPrivateDraftDiscard}
       initialLanguage={initialLanguage}
       notificationRequested={notificationRequested}
       gateway={gateway}

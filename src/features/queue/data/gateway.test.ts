@@ -95,7 +95,12 @@ it("refreshes requested staff windows from the first page, bounds each request a
     "complete_consultation",
     "confirm_arrival",
   ] as const)
-    await client.act(action, appointment.id, signal);
+    await client.act(
+      action,
+      appointment.id,
+      signal,
+      action === "confirm_arrival" ? "+12025550100" : undefined,
+    );
   const calls = fetcher.mock.calls;
   expect(new URL(calls[0][0]).searchParams.get("after")).toBe(null);
   expect(new URL(calls[1][0]).searchParams.get("after")).toBe("opaque-cursor");
@@ -112,7 +117,7 @@ it("refreshes requested staff windows from the first page, bounds each request a
   ).toEqual([
     { confirmStart: true },
     { confirmComplete: true },
-    { confirmPresent: true },
+    { confirmPresent: true, patientPhone: "+12025550100" },
   ]);
   expect(accessToken.mock.calls.every(([uid]) => uid === "expected-doc")).toBe(
     true,

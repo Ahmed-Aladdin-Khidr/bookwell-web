@@ -1,3 +1,4 @@
+import { normalizeContactPhone } from "../../patient-contact/contact";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ClinicMembership,
@@ -61,7 +62,8 @@ function StaffQueueSession({
       id: string;
       action: ClinicalAction;
     } | null>(null),
-    [present, setPresent] = useState(false);
+    [present, setPresent] = useState(false),
+    [deskPhone, setDeskPhone] = useState("");
   const request = useRef<AbortController | null>(null),
     lock = useRef(false),
     alive = useRef(true);
@@ -103,6 +105,7 @@ function StaffQueueSession({
       request.current?.abort();
       setConfirmation(null);
       setPresent(false);
+      setDeskPhone("");
       setNotice(null);
     }
   }, [inaccessible]);
@@ -128,7 +131,10 @@ function StaffQueueSession({
   }
   async function act() {
     if (lock.current || !confirmation || inaccessible) return;
-    if (confirmation.action === "confirm_arrival" && !present) {
+    if (
+      confirmation.action === "confirm_arrival" &&
+      (!present || !normalizeContactPhone(deskPhone))
+    ) {
       setNotice("failed");
       return;
     }
@@ -151,6 +157,7 @@ function StaffQueueSession({
           confirmation.action,
           confirmation.id,
           controller.signal,
+          normalizeContactPhone(deskPhone) ?? undefined,
         ),
         outcome = clinicalOutcome(confirmation.action, result);
       finish(controller.signal.aborted ? "cancelled" : outcome);
@@ -158,6 +165,7 @@ function StaffQueueSession({
         setNotice(outcome === "success" ? "saved" : "conflict");
         setConfirmation(null);
         setPresent(false);
+        setDeskPhone("");
         setEpoch((n) => n + 1);
       }
     } catch (error) {
@@ -234,6 +242,7 @@ function StaffQueueSession({
                           onClick={() => {
                             setConfirmation({ id: row.appointment.id, action });
                             setPresent(false);
+                            setDeskPhone("");
                             setNotice(null);
                           }}
                         >
@@ -261,24 +270,41 @@ function StaffQueueSession({
                               : t.completeConfirm}
                         </p>
                         {confirmation.action === "confirm_arrival" && (
-                          <label className="checkbox-label">
-                            <input
-                              type="checkbox"
-                              checked={present}
-                              onChange={(event) =>
-                                setPresent(event.target.checked)
-                              }
-                              onInvalid={() =>
-                                startUsageAction(
-                                  "queue",
-                                  "confirm_arrival",
-                                )("validation")
-                              }
-                              required
-                              disabled={busy}
-                            />
-                            {r.presence}
-                          </label>
+                          <>
+                            <label>
+                              {language === "ar"
+                                ? "هاتف المريض برمز الدولة"
+                                : "Patient phone with country code"}
+                              <input
+                                type="tel"
+                                dir="ltr"
+                                required
+                                value={deskPhone}
+                                onChange={(event) =>
+                                  setDeskPhone(event.target.value)
+                                }
+                                disabled={busy}
+                              />
+                            </label>
+                            <label className="checkbox-label">
+                              <input
+                                type="checkbox"
+                                checked={present}
+                                onChange={(event) =>
+                                  setPresent(event.target.checked)
+                                }
+                                onInvalid={() =>
+                                  startUsageAction(
+                                    "queue",
+                                    "confirm_arrival",
+                                  )("validation")
+                                }
+                                required
+                                disabled={busy}
+                              />
+                              {r.presence}
+                            </label>
+                          </>
                         )}
                         <div className="appointment-actions">
                           <button
