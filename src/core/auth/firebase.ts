@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import {
   GoogleAuthProvider,
   browserPopupRedirectResolver,
-  browserSessionPersistence,
+  browserLocalPersistence,
   createUserWithEmailAndPassword,
   initializeAuth,
   onAuthStateChanged,
@@ -27,7 +27,8 @@ export function firebaseGateway(): AuthGateway | null {
       authDomain: "bookwell-77703.firebaseapp.com",
     }),
     {
-      persistence: browserSessionPersistence,
+      // Signed in across tabs and the installed app until the user signs out.
+      persistence: browserLocalPersistence,
       popupRedirectResolver: browserPopupRedirectResolver,
     },
   );

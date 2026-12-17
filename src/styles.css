@@ -1729,9 +1729,14 @@ main.workspace-main {
   max-width: 100%;
   font: inherit;
 }
-.patient-back {
-  margin: 1rem;
+.header-back {
   min-height: 44px;
+  margin-inline: auto 4px;
+  padding-inline: 12px;
+  background: transparent;
+  color: #176b64;
+  border-color: transparent;
+  white-space: nowrap;
 }
 .patient-first-shell header {
   position: relative;
@@ -1845,4 +1850,22 @@ main.workspace-main {
   border: 1px solid #19746e;
   border-radius: 0.7rem;
   text-decoration: none;
+}
+
+@media (max-width: 360px) {
+  .header-back {
+    margin-inline: auto 0;
+    padding-inline: 4px;
+  }
+  header .header-back ~ .language {
+    padding-inline: 4px;
+    margin: 0;
+  }
+  header:has(.header-back) {
+    gap: 4px;
+  }
+  header:has(.header-back) .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
 }

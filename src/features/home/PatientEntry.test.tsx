@@ -7,10 +7,12 @@ vi.mock("../auth/AuthEntry", () => ({
     initialAiMessage,
     initialLanguage,
     initialPatientContact,
+    onBack,
   }: {
     purpose: string;
     initialAiMessage: string;
     initialLanguage: string;
+    onBack: () => void;
     initialPatientContact?: { name: string; phone: string };
   }) => (
     <div
@@ -21,6 +23,9 @@ vi.mock("../auth/AuthEntry", () => ({
       data-contact-phone={initialPatientContact?.phone}
     >
       {initialAiMessage}
+      <button type="button" onClick={onBack}>
+        Back to booking
+      </button>
     </div>
   ),
 }));
