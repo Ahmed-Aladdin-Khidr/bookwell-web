@@ -70,7 +70,11 @@ it("requires staff presence verification, retains retry state and marks check-in
   );
   expect(checkIn).not.toHaveBeenCalled();
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "Verify that the patient",
+    "Enter the matching patient phone",
+  );
+  await userEvent.type(
+    screen.getByLabelText("Patient phone with country code"),
+    "+20123456789",
   );
   await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(
@@ -184,6 +188,10 @@ it("aborts pending check-in on unmount and ignores late contact responses", asyn
   await screen.findByText(item.patient.name);
   await userEvent.click(
     screen.getByRole("button", { name: "Check in patient" }),
+  );
+  await userEvent.type(
+    screen.getByLabelText("Patient phone with country code"),
+    "+20123456789",
   );
   await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(

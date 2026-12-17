@@ -1,14 +1,12 @@
+const OfficeDesk = lazy(() =>
+  import("../office/OfficeDesk").then((m) => ({ default: m.OfficeDesk })),
+);
 const AiPanel = lazy(() =>
   import("../ai/AiPanel").then((m) => ({ default: m.AiPanel })),
 );
 const VideoPanel = lazy(() =>
   import("../video/presentation/VideoPanel").then((module) => ({
     default: module.VideoPanel,
-  })),
-);
-const StaffQueuePanel = lazy(() =>
-  import("../queue/presentation/StaffQueuePanel").then((module) => ({
-    default: module.StaffQueuePanel,
   })),
 );
 import { receptionGateway } from "../reception/data/gateway";
@@ -160,11 +158,12 @@ export function ProfilePanel({
               clinic={clinic}
               renderSchedule={(day) => (
                 <Suspense fallback={<p role="status">{t.loading}</p>}>
-                  <ReceptionPanel
+                  <OfficeDesk
                     key={`${uid}:${clinic.clinicId}:${day}`}
+                    auth={auth}
+                    uid={uid}
                     clinic={clinic}
                     language={language}
-                    client={reception}
                     initialDay={day}
                   />
                 </Suspense>
@@ -174,7 +173,8 @@ export function ProfilePanel({
         )}
         renderQueue={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
-            <StaffQueuePanel
+            <OfficeDesk
+              queueFirst
               auth={auth}
               uid={uid}
               clinic={clinic}
@@ -184,28 +184,41 @@ export function ProfilePanel({
         )}
         renderAppointments={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
-            <ReceptionPanel
-              key={`${uid}:${clinic.clinicId}`}
+            <OfficeDesk
+              auth={auth}
+              uid={uid}
               clinic={clinic}
               language={language}
-              client={reception}
-              renderVideo={(record, onFinished, onAccessDenied) => (
-                <Suspense fallback={<p role="status">{t.loading}</p>}>
-                  <VideoPanel
-                    auth={auth}
-                    uid={uid}
-                    target={{
-                      role: "clinician",
-                      clinicId: clinic.clinicId,
-                      appointmentId: record.appointment.id,
-                    }}
-                    language={language}
-                    onFinished={onFinished}
-                    onAccessDenied={onAccessDenied}
-                  />
-                </Suspense>
-              )}
             />
+            <details>
+              <summary>
+                {language === "ar"
+                  ? "كل المواعيد واستشارات الفيديو"
+                  : "All appointments and video"}
+              </summary>
+              <ReceptionPanel
+                key={`${uid}:${clinic.clinicId}`}
+                clinic={clinic}
+                language={language}
+                client={reception}
+                renderVideo={(record, onFinished, onAccessDenied) => (
+                  <Suspense fallback={<p role="status">{t.loading}</p>}>
+                    <VideoPanel
+                      auth={auth}
+                      uid={uid}
+                      target={{
+                        role: "clinician",
+                        clinicId: clinic.clinicId,
+                        appointmentId: record.appointment.id,
+                      }}
+                      language={language}
+                      onFinished={onFinished}
+                      onAccessDenied={onAccessDenied}
+                    />
+                  </Suspense>
+                )}
+              />
+            </details>
           </Suspense>
         )}
         renderAvailability={(clinic) => (

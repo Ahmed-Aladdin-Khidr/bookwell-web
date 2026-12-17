@@ -128,7 +128,7 @@ it("a changed staff confirmation response cannot count as a check-in success", a
       patient: {
         name: "PRIVATE synthetic patient",
         email: "patient@example.invalid",
-        phone: "",
+        phone: "+12025550100",
       },
     };
   render(
@@ -158,6 +158,10 @@ it("a changed staff confirmation response cannot count as a check-in success", a
   await screen.findByText(item.patient.name);
   await userEvent.click(
     screen.getByRole("button", { name: "Check in patient" }),
+  );
+  await userEvent.type(
+    screen.getByLabelText("Patient phone with country code"),
+    "+12025550100",
   );
   await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(

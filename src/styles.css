@@ -1745,3 +1745,104 @@ main.workspace-main {
     max-width: 620px;
   }
 }
+
+.patient-contact-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.patient-contact-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+.patient-contact-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #a8c8bd;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  color: #193c3a;
+}
+@media (max-width: 600px) {
+  .patient-first-intro h1 {
+    font-size: clamp(1.65rem, 6.6vw, 2rem);
+  }
+  .patient-first-main {
+    gap: 12px;
+  }
+  .patient-ai-card {
+    padding: 16px;
+  }
+  .patient-ai-card p {
+    font-size: 0.74rem;
+  }
+}
+
+/* Clinic office controls share the existing mobile-first Bookwell palette. */
+.office-desk {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.office-desk form,
+.office-desk details {
+  display: grid;
+  gap: 0.85rem;
+}
+.office-desk summary {
+  cursor: pointer;
+  padding-block: 0.8rem;
+  font-weight: 700;
+}
+.desk-patient,
+.desk-review {
+  padding: 1.1rem;
+  border: 1px solid #b9d2d0;
+  border-radius: 1rem;
+  background: #fff;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk-review {
+  border: 2px solid #19746e;
+  background: #eef8f6;
+}
+.desk-review label {
+  display: block;
+  margin-block: 0.8rem;
+}
+.desk-review input[type="checkbox"] {
+  width: auto;
+  margin-inline-end: 0.6rem;
+}
+.desk-patient h4 {
+  margin-top: 0;
+}
+.office-desk nav {
+  gap: 0.5rem;
+}
+@media (max-width: 400px) {
+  .desk-patient,
+  .desk-review {
+    padding: 0.85rem;
+  }
+  .office-desk .appointment-actions button {
+    white-space: normal;
+  }
+}
+
+.office-desk .patient-call {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid #19746e;
+  border-radius: 0.7rem;
+  text-decoration: none;
+}

@@ -23,10 +23,10 @@ export const appointmentCopy = {
     back: "Back to your workspace",
     browse: "Browse clinics",
     name: "Full name",
-    phone: "Phone (optional)",
+    phone: "Phone with country code (required)",
     email: "Sign-in email",
     consent:
-      "I agree to share my profile name, sign-in email and optional phone number with this clinic to manage my appointment.",
+      "I agree to share my reviewed name, sign-in email and phone number with this clinic to manage my appointment.",
     book: "Confirm appointment",
     busy: "Saving…",
     validation:
@@ -86,10 +86,10 @@ export const appointmentCopy = {
     back: "العودة إلى مساحة العمل",
     browse: "تصفح العيادات",
     name: "الاسم الكامل",
-    phone: "الهاتف (اختياري)",
+    phone: "الهاتف برمز الدولة (مطلوب)",
     email: "بريد تسجيل الدخول",
     consent:
-      "أوافق على مشاركة اسمي وبريد تسجيل الدخول ورقم هاتفي الاختياري مع هذه العيادة لإدارة موعدي.",
+      "أوافق على مشاركة اسمي وبريد تسجيل الدخول ورقم هاتفي مع هذه العيادة لإدارة موعدي.",
     book: "تأكيد الموعد",
     busy: "جارٍ الحفظ…",
     validation:

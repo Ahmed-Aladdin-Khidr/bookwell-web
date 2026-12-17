@@ -41,6 +41,8 @@ it("uses no bearer for clinic/slot preview and the expected UID bearer only for 
     {
       slotId: selection.slotId,
       confirmClinicAccess: true,
+      patientName: "Synthetic Patient",
+      patientPhone: "+12025550100",
       requestId: "synthetic-request-001",
     },
     signal,
@@ -69,6 +71,8 @@ it("uses no bearer for clinic/slot preview and the expected UID bearer only for 
   expect(body).toEqual({
     slotId: selection.slotId,
     confirmClinicAccess: true,
+    patientName: "Synthetic Patient",
+    patientPhone: "+12025550100",
     requestId: "synthetic-request-001",
   });
   expect(JSON.stringify(body)).not.toMatch(/email|patientId|status/);
@@ -89,6 +93,8 @@ it("does not send a private booking after the signed-in UID changes", async () =
       {
         slotId: selection.slotId,
         confirmClinicAccess: true,
+        patientName: "Synthetic Patient",
+        patientPhone: "+12025550100",
         requestId: "synthetic-request-001",
       },
       new AbortController().signal,
