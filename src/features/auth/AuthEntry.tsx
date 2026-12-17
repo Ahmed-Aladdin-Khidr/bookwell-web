@@ -5,11 +5,17 @@ import { firebaseGateway } from "../../core/auth/firebase";
 import type { InvitationIntent } from "../invitations/intent";
 const gateway = authWithUsage(firebaseGateway());
 export default function AuthEntry({
+  purpose,
+  initialAiMessage,
+  initialLanguage,
   invitation,
   booking,
   platformRequested = false,
   notificationRequested = false,
 }: {
+  purpose?: "patient_ai" | "clinic_management" | "appointments";
+  initialAiMessage?: string;
+  initialLanguage?: "en" | "ar";
   invitation: InvitationIntent;
   booking: BookingIntent;
   platformRequested?: boolean;
@@ -17,6 +23,9 @@ export default function AuthEntry({
 }) {
   return (
     <AuthScreen
+      purpose={purpose}
+      initialAiMessage={initialAiMessage}
+      initialLanguage={initialLanguage}
       notificationRequested={notificationRequested}
       gateway={gateway}
       invitation={invitation}

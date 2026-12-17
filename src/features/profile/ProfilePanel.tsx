@@ -1,3 +1,6 @@
+const AiPanel = lazy(() =>
+  import("../ai/AiPanel").then((m) => ({ default: m.AiPanel })),
+);
 const VideoPanel = lazy(() =>
   import("../video/presentation/VideoPanel").then((module) => ({
     default: module.VideoPanel,
@@ -147,6 +150,28 @@ export function ProfilePanel({
         language={language}
         clinics={clinics}
         create={client.createClinic}
+        renderAi={(clinic) => (
+          <Suspense fallback={<p role="status">Bookwell AI…</p>}>
+            <AiPanel
+              key={`${uid}:${language}:${clinic.clinicId}`}
+              auth={auth}
+              uid={uid}
+              language={language}
+              clinic={clinic}
+              renderSchedule={(day) => (
+                <Suspense fallback={<p role="status">{t.loading}</p>}>
+                  <ReceptionPanel
+                    key={`${uid}:${clinic.clinicId}:${day}`}
+                    clinic={clinic}
+                    language={language}
+                    client={reception}
+                    initialDay={day}
+                  />
+                </Suspense>
+              )}
+            />
+          </Suspense>
+        )}
         renderQueue={(clinic) => (
           <Suspense fallback={<p role="status">{t.loading}</p>}>
             <StaffQueuePanel

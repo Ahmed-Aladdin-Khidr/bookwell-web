@@ -1481,6 +1481,98 @@ main.workspace-main {
   }
 }
 
+/* AI uses the maintained booking cards and explicit native controls. */
+.ai-assistant {
+  max-width: 46rem;
+  margin-inline: auto;
+  min-width: 0;
+}
+.ai-assistant header {
+  margin-block-end: 1.5rem;
+}
+.ai-privacy,
+.ai-proposal {
+  padding: 1.25rem;
+  margin-block: 1rem;
+  border: 1px solid var(--line, #c8d8d2);
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+}
+.ai-privacy {
+  background: #f0f6f3;
+}
+.ai-proposal {
+  border-color: #238476;
+  box-shadow: 0 8px 28px #163e3510;
+}
+.ai-assistant label:not(.ai-check) {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+.ai-assistant textarea,
+.ai-assistant select,
+.ai-assistant input[type="date"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.75rem;
+  border: 1px solid #a5bcb4;
+  border-radius: 0.75rem;
+}
+.ai-assistant textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.ai-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  margin-block: 0.5rem;
+}
+.ai-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+.ai-actions button {
+  min-height: 48px;
+  flex: 1 1 160px;
+}
+.ai-assistant summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.ai-assistant .slot-list {
+  padding-inline: 0;
+}
+.ai-public-link {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.ai-assistant fieldset {
+  min-width: 0;
+  border: 1px solid #c8d8d2;
+  border-radius: 0.75rem;
+}
+.ai-assistant a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ai-assistant .muted {
+  font-size: 0.9rem;
+}
 .install-quick-links {
   display: flex;
   flex-wrap: wrap;
@@ -1560,4 +1652,96 @@ main.workspace-main {
   border-radius: 10px;
   box-shadow: 0 0 0 2px #fff;
   pointer-events: none;
+}
+
+.patient-first-shell {
+  padding-bottom: 90px;
+}
+.patient-first-main {
+  display: block;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+}
+.patient-first-intro h1 {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  margin-block: 0.5rem 1rem;
+}
+.patient-ai-card {
+  border: 1px solid #bad2ce;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  background: #fff;
+  margin-block: 1rem;
+}
+.patient-ai-card h2 {
+  margin-block: 0 1rem;
+  font-size: 1.4rem;
+}
+.patient-ai-card label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.patient-ai-card textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  padding: 0.75rem;
+  font: inherit;
+  border: 1px solid #a4c8bf;
+  border-radius: 0.75rem;
+  resize: vertical;
+}
+.patient-ai-entry {
+  width: 100%;
+  min-height: 48px;
+  margin-block: 0.75rem 0.5rem;
+  font: inherit;
+}
+.patient-ai-card p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-block: 0.5rem 0;
+}
+.patient-direct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.patient-clinic-entry {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: #f5faf8;
+  border-top: 1px solid #d5e4de;
+}
+.patient-clinic-entry button {
+  min-height: 44px;
+  margin: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.patient-back {
+  margin: 1rem;
+  min-height: 44px;
+}
+.patient-first-shell header {
+  position: relative;
+  z-index: 1;
+}
+.patient-first-main .install-quick-links :is(a, button) {
+  flex: 1 1 180px;
+}
+@media (min-width: 900px) {
+  .patient-first-main {
+    max-width: 620px;
+  }
 }
