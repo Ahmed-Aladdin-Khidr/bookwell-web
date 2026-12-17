@@ -76,14 +76,30 @@ export function PatientEntry() {
           />
           Bookwell
         </a>
-        <button
-          className="language"
-          type="button"
-          onClick={() => setLanguage(ar ? "en" : "ar")}
-          lang={ar ? "en" : "ar"}
-        >
-          {ar ? "English" : "العربية"}
-        </button>
+        <div className="entry-actions">
+          <button
+            type="button"
+            className="secondary header-signin"
+            aria-label={t(
+              "Sign in to manage your clinic",
+              "سجّل الدخول لإدارة عيادتك",
+            )}
+            onClick={() => setDestination("clinic_management")}
+          >
+            <span className="signin-long">
+              {t("Sign in to manage your clinic", "سجّل الدخول لإدارة عيادتك")}
+            </span>
+            <span className="signin-short">{t("Sign in", "سجّل الدخول")}</span>
+          </button>
+          <button
+            className="language"
+            type="button"
+            onClick={() => setLanguage(ar ? "en" : "ar")}
+            lang={ar ? "en" : "ar"}
+          >
+            {ar ? "English" : "العربية"}
+          </button>
+        </div>
       </header>
       <main id="main" className="patient-first-main">
         <section className="patient-first-intro">
@@ -172,15 +188,6 @@ export function PatientEntry() {
         <InstallGuide language={language} />
         <UsagePreferences language={language} />
       </main>
-      <footer className="patient-clinic-entry">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => setDestination("clinic_management")}
-        >
-          {t("Sign in to manage your clinic", "سجّل الدخول لإدارة عيادتك")}
-        </button>
-      </footer>
     </div>
   );
 }

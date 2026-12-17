@@ -1654,9 +1654,6 @@ main.workspace-main {
   pointer-events: none;
 }
 
-.patient-first-shell {
-  padding-bottom: 90px;
-}
 .patient-first-main {
   display: block;
   max-width: 560px;
@@ -1712,22 +1709,42 @@ main.workspace-main {
   align-items: center;
   margin-block: 1rem;
 }
-.patient-clinic-entry {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 20;
+.entry-actions {
   display: flex;
-  justify-content: center;
-  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
-  background: #f5faf8;
-  border-top: 1px solid #d5e4de;
+  align-items: center;
+  gap: 0.75rem;
 }
-.patient-clinic-entry button {
+.header-signin {
   min-height: 44px;
   margin: 0;
-  max-width: 100%;
   font: inherit;
+  white-space: nowrap;
+}
+.signin-short {
+  display: none;
+}
+@media (max-width: 600px) {
+  .signin-long {
+    display: none;
+  }
+  .signin-short {
+    display: inline;
+  }
+  .patient-first-shell header {
+    gap: 8px;
+  }
+  .patient-first-shell .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .patient-first-shell header button {
+    padding-inline: 8px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .entry-actions {
+    gap: 4px;
+  }
 }
 .header-back {
   min-height: 44px;
